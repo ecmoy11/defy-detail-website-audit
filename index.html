@@ -591,7 +591,10 @@ mark.hl.on{background-size:100% 100%}
 .pin{cursor:default}.pin .pcard{display:none;position:absolute;left:38px;top:0;width:240px;background:#fff;color:#1c1b19;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:400 13px/1.4 Inter,sans-serif;text-align:left;white-space:normal}
 .pin:hover .pcard,.pin:focus .pcard{display:block}.pin .pcard b{font-weight:600;margin-right:6px}.pin .pcard em{font-style:normal;font-size:11px;color:#e8590c}.pin .pcard p{margin:4px 0 0}.pin:hover,.pin:focus{z-index:12}
 .pform{position:absolute;z-index:10;width:300px;background:#fff;color:#1c1b19;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px Inter}
-#proto .pform .who{display:block;width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px 10px;border:1px solid #d9d5cc;border-radius:8px;font:500 13px Inter,sans-serif;color:#121212;background:#fff}#proto .pform .who.need{border-color:#d40000;box-shadow:0 0 0 2px rgba(212,0,0,.15)}
+#proto .pform .wholbl{display:block;font:600 12px Inter,sans-serif;color:#1c1b19;margin-bottom:8px}#proto .pform .wholbl span{font-weight:400;color:#77736c}#proto .pform .wholbl[hidden],#proto .pform .asline[hidden]{display:none}
+#proto .pform .asline{font:400 12px Inter,sans-serif;color:#55514b;margin-bottom:8px}#proto .pform .asline b{color:#1c1b19}#proto .pform .asline .chg{all:unset;cursor:pointer;color:#c2410c;text-decoration:underline;margin-left:4px}
+.pin .pcard .pdel{all:unset;cursor:pointer;display:inline-block;margin-top:8px;font:500 12px Inter,sans-serif;color:#77736c;text-decoration:underline}.pin .pcard .pdel.arm{color:#d40000;font-weight:600}
+#proto .pform .who{display:block;width:100%;box-sizing:border-box;margin:6px 0 0;padding:9px 10px;border:1px solid #d9d5cc;border-radius:8px;font:500 13px Inter,sans-serif;color:#121212;background:#fff}#proto .pform .who.need{border-color:#d40000;box-shadow:0 0 0 2px rgba(212,0,0,.15)}
 .pform textarea{background:#fff;color:#1c1b19;width:100%;height:84px;border:1px solid #ddd;border-radius:8px;padding:10px;font:15px Inter;resize:vertical}
 .pform .r{display:flex;gap:6px;margin:10px 0}.pform .r button,.pform .go{color:#1c1b19;border:1px solid #ccc;background:#fff;border-radius:99px;padding:7px 12px;font:600 13px Inter;cursor:pointer}
 .pform .r button.on{background:#1c1b19;color:#fff;border-color:#1c1b19}.pform .go{background:var(--org);border-color:var(--org);color:#fff;float:right}
@@ -981,10 +984,15 @@ let pPage = 'home', noting = false, reel2 = null, pNotes = []; try { pNotes = JS
 // Shared notes: saved to Emma's Google Sheet through a small Apps Script, and shown to everyone as pins.
 const NOTES_API = 'https://script.google.com/macros/s/AKfycbwhT9pzFPNx7QMcxTERQ6mqt2lnFDUfcjJZIB2HcxJmml6sGXx1EqXTn_K2kILIcxWG/exec';
 const pKeep = () => { try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } };
+const pSet = k => { try { return new Set(JSON.parse(localStorage.getItem(k) || '[]')); } catch (e) { return new Set(); } };
+const pSave = (k, set) => { try { localStorage.setItem(k, JSON.stringify([...set])); } catch (e) { } };
+const pMine = pSet('defy-proto-mine'), pGone = pSet('defy-proto-deleted');
+function pDelete(id) { pGone.add(id); pSave('defy-proto-deleted', pGone); pNotes = pNotes.filter(n => n.id !== id); pKeep(); drawPins();
+  if (/^https:/.test(NOTES_API)) fetch(NOTES_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'delete', id }) }).catch(() => { }); }
 async function pSync() {
   if (!/^https:/.test(NOTES_API)) return;
   try { const r = await fetch(NOTES_API, { cache: 'no-store' }); const remote = await r.json(); if (!Array.isArray(remote)) return;
-    const ids = new Set(remote.map(n => n.id)); pNotes = [...remote, ...pNotes.filter(n => n.id && !ids.has(n.id))]; pKeep(); if (proto.classList.contains('on')) drawPins(); } catch (e) { }
+    const ids = new Set(remote.map(n => n.id)); pNotes = [...remote, ...pNotes.filter(n => n.id && !ids.has(n.id))].filter(n => !pGone.has(n.id)); pKeep(); if (proto.classList.contains('on')) drawPins(); } catch (e) { }
 }
 function pSend(n) { if (!/^https:/.test(NOTES_API)) return; fetch(NOTES_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(n) }).then(() => setTimeout(pSync, 1500)).catch(() => { }); }
 let pTimer = null;
@@ -1003,7 +1011,10 @@ function drawPins() {
   $$('.pin', pFrame).forEach(p => p.remove());
   pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.tabIndex = 0; p.style.left = n.x + 'px'; p.style.top = n.y + 'px';
     p.innerHTML = '<span></span><div class="pcard"><b></b><em></em><p></p></div>'; p.firstChild.textContent = (n.name || '?').trim().charAt(0).toUpperCase();
-    const c = p.lastChild; c.children[0].textContent = n.name || 'Someone'; c.children[1].textContent = n.kind || ''; c.children[2].textContent = n.text; PSITES[pPage].appendChild(p); });
+    const c = p.lastChild; c.children[0].textContent = n.name || 'Someone'; c.children[1].textContent = n.kind || ''; c.children[2].textContent = n.text;
+    if (pMine.has(n.id)) { const d = document.createElement('button'); d.type = 'button'; d.className = 'pdel'; d.textContent = 'Delete my note'; let armed = false;
+      d.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (!armed) { armed = true; d.textContent = 'Tap again to delete'; d.classList.add('arm'); return; } pDelete(n.id); }); c.appendChild(d); }
+    p.addEventListener('click', e => { if (e.target.closest('.pcard')) e.stopPropagation(); }); PSITES[pPage].appendChild(p); });
   $('#pCopy').hidden = true; pFit();
 }
 $('#pCopy').addEventListener('click', async () => { const names = [...new Set(pNotes.map(n => n.name).filter(Boolean))].join(', '); const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
@@ -1011,11 +1022,13 @@ $('#pCopy').addEventListener('click', async () => { const names = [...new Set(pN
 function localNote(site, x, y) {
   $('.pform', pFrame)?.remove(); const f = document.createElement('div'); f.className = 'pform'; f.style.left = Math.min(x, 1100) + 'px'; f.style.top = y + 'px';
   let who = ''; try { who = localStorage.getItem('defy-proto-name') || ''; } catch (e) { }
-  f.innerHTML = '<input class="who" type="text" placeholder="Your name" aria-label="Your name" autocomplete="name"><textarea placeholder="What do you think of this part?" aria-label="Your note"></textarea><div class="r"><button type="button" data-k="Like">Like it</button><button type="button" data-k="Change">Change it</button><button type="button" data-k="Question">Question</button></div><button type="button" class="go">Save note</button><button type="button" class="go" style="background:#fff;color:#555;border-color:#ccc;float:none">Cancel</button>';
+  f.innerHTML = '<div class="asline" hidden>Leaving notes as <b></b> <button type="button" class="chg">Change</button></div><label class="wholbl">Name <span>(required)</span><input class="who" type="text" placeholder="Name" autocomplete="name"></label><textarea placeholder="What do you think of this part?" aria-label="Your note"></textarea><div class="r"><button type="button" data-k="Like">Like it</button><button type="button" data-k="Change">Change it</button><button type="button" data-k="Question">Question</button></div><button type="button" class="go">Save note</button><button type="button" class="go" style="background:#fff;color:#555;border-color:#ccc;float:none">Cancel</button>';
   let kind = ''; f.querySelectorAll('.r button').forEach(b => b.onclick = () => { kind = b.dataset.k; f.querySelectorAll('.r button').forEach(x => x.classList.toggle('on', x === b)); });
   const [save, cancel] = f.querySelectorAll('.go'); cancel.onclick = () => f.remove();
-  const whoIn = f.querySelector('.who'); whoIn.value = who;
-  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), page: pPage, x: Math.round(x), y: Math.round(y), text, kind, name }; pNotes.push(n); pKeep(); pSend(n); f.remove(); drawPins(); };
+  const whoIn = f.querySelector('.who'), asl = f.querySelector('.asline'), lbl = f.querySelector('.wholbl'); whoIn.value = who;
+  if (who) { asl.hidden = false; asl.querySelector('b').textContent = who; lbl.hidden = true; }
+  asl.querySelector('.chg').onclick = () => { asl.hidden = true; lbl.hidden = false; whoIn.focus(); whoIn.select(); };
+  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { asl.hidden = true; lbl.hidden = false; whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), page: pPage, x: Math.round(x), y: Math.round(y), text, kind, name }; pNotes.push(n); pMine.add(n.id); pSave('defy-proto-mine', pMine); pKeep(); pSend(n); f.remove(); drawPins(); };
   site.appendChild(f); (who ? f.querySelector('textarea') : whoIn).focus();
 }
 pFrame.addEventListener('click', async e => {
