@@ -588,6 +588,7 @@ mark.hl.on{background-size:100% 100%}
 .pin{position:absolute;z-index:9;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 4px;background:var(--org);color:#fff;font:700 13px/30px Inter;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3);transform:rotate(-45deg)}
 .pin span{display:block;transform:rotate(45deg)}
 .pform{position:absolute;z-index:10;width:300px;background:#fff;color:#1c1b19;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px Inter}
+#proto .pform .who{display:block;width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px 10px;border:1px solid #d9d5cc;border-radius:8px;font:500 13px Inter,sans-serif;color:#121212;background:#fff}#proto .pform .who.need{border-color:#d40000;box-shadow:0 0 0 2px rgba(212,0,0,.15)}
 .pform textarea{background:#fff;color:#1c1b19;width:100%;height:84px;border:1px solid #ddd;border-radius:8px;padding:10px;font:15px Inter;resize:vertical}
 .pform .r{display:flex;gap:6px;margin:10px 0}.pform .r button,.pform .go{color:#1c1b19;border:1px solid #ccc;background:#fff;border-radius:99px;padding:7px 12px;font:600 13px Inter;cursor:pointer}
 .pform .r button.on{background:#1c1b19;color:#fff;border-color:#1c1b19}.pform .go{background:var(--org);border-color:var(--org);color:#fff;float:right}
@@ -987,18 +988,20 @@ function setNoting(on) { noting = on; proto.classList.toggle('noting', on); $('#
 $('#pNote').addEventListener('click', () => setNoting(!noting));
 function drawPins() {
   $$('.pin', pFrame).forEach(p => p.remove());
-  pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.style.left = n.x + 'px'; p.style.top = n.y + 'px'; p.title = n.text; p.innerHTML = '<span></span>'; p.firstChild.textContent = i + 1; PSITES[pPage].appendChild(p); });
+  pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.style.left = n.x + 'px'; p.style.top = n.y + 'px'; p.title = (n.name ? n.name + ': ' : '') + n.text; p.innerHTML = '<span></span>'; p.firstChild.textContent = i + 1; PSITES[pPage].appendChild(p); });
   $('#pCopy').hidden = !pNotes.length; $('#pCopy').textContent = `Copy my notes (${pNotes.length})`; pFit();
 }
-$('#pCopy').addEventListener('click', async () => { const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
-  try { await navigator.clipboard.writeText('Notes on the new Defy Detail site\n' + txt); $('#pCopy').textContent = 'Copied. Paste it in a text to Emma'; } catch (e) { $('#pCopy').textContent = 'Copy blocked'; } setTimeout(drawPins, 2200); });
+$('#pCopy').addEventListener('click', async () => { const names = [...new Set(pNotes.map(n => n.name).filter(Boolean))].join(', '); const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
+  try { await navigator.clipboard.writeText('Notes on the new Defy Detail site' + (names ? ' from ' + names : '') + '\n' + txt); $('#pCopy').textContent = 'Copied. Paste it in a text to Emma'; } catch (e) { $('#pCopy').textContent = 'Copy blocked'; } setTimeout(drawPins, 2200); });
 function localNote(site, x, y) {
   $('.pform', pFrame)?.remove(); const f = document.createElement('div'); f.className = 'pform'; f.style.left = Math.min(x, 1100) + 'px'; f.style.top = y + 'px';
-  f.innerHTML = '<textarea placeholder="What do you think of this part?" aria-label="Your note"></textarea><div class="r"><button type="button" data-k="Like">Like it</button><button type="button" data-k="Change">Change it</button><button type="button" data-k="Question">Question</button></div><button type="button" class="go">Save note</button><button type="button" class="go" style="background:#fff;color:#555;border-color:#ccc;float:none">Cancel</button>';
+  let who = ''; try { who = localStorage.getItem('defy-proto-name') || ''; } catch (e) { }
+  f.innerHTML = '<input class="who" type="text" placeholder="Your name" aria-label="Your name" autocomplete="name"><textarea placeholder="What do you think of this part?" aria-label="Your note"></textarea><div class="r"><button type="button" data-k="Like">Like it</button><button type="button" data-k="Change">Change it</button><button type="button" data-k="Question">Question</button></div><button type="button" class="go">Save note</button><button type="button" class="go" style="background:#fff;color:#555;border-color:#ccc;float:none">Cancel</button>';
   let kind = ''; f.querySelectorAll('.r button').forEach(b => b.onclick = () => { kind = b.dataset.k; f.querySelectorAll('.r button').forEach(x => x.classList.toggle('on', x === b)); });
   const [save, cancel] = f.querySelectorAll('.go'); cancel.onclick = () => f.remove();
-  save.onclick = () => { const text = f.querySelector('textarea').value.trim(); if (!text) return; pNotes.push({ page: pPage, x, y, text, kind }); try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } f.remove(); drawPins(); };
-  site.appendChild(f); f.querySelector('textarea').focus();
+  const whoIn = f.querySelector('.who'); whoIn.value = who;
+  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } pNotes.push({ page: pPage, x, y, text, kind, name }); try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } f.remove(); drawPins(); };
+  site.appendChild(f); (who ? f.querySelector('textarea') : whoIn).focus();
 }
 pFrame.addEventListener('click', async e => {
   if (e.target.closest('.pform')) return;
