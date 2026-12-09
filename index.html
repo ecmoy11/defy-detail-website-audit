@@ -96,6 +96,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .pn.fix .eb{color:#7ed39a}
 .stat{display:flex;gap:14px;align-items:baseline;margin:6px 0 14px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.05)}
 .stat b{font:700 34px/1 Inter;color:#fff;letter-spacing:-.02em;flex:none}.stat span{font-size:14px;color:#cfc9bf;line-height:1.4}.stat a{color:var(--mut);font-size:12px;pointer-events:auto}
+.aside.lim{text-align:left;max-width:520px;margin:10px auto 18px;padding:10px 14px;font-size:13px;line-height:1.45;color:#cfc9bf}.aside.lim b{display:inline;color:#fff;font-weight:600;margin:0}
 .aside{margin-top:14px;padding:14px 16px;border-left:2px solid var(--org);background:rgba(255,255,255,.04);font-size:14px;color:#cfc9bf;line-height:1.5;border-radius:0 10px 10px 0}
 .aside b{color:#fff;display:block;margin-bottom:4px;font-size:13px}
 .chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:#e8e3da;margin-top:2px}
@@ -119,7 +120,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 @media(max-width:899px){
   .pn,.pn.left{left:20px;width:calc(100vw - 40px);top:auto;bottom:24px;transform:translateY(12px)}
   .pn.on,.pn.left.on{transform:none}.pn.center{bottom:auto;top:56%}
-  .pn h2{font-size:24px;margin:10px 0 8px}.pn p{font-size:15px;margin-bottom:8px}.stat b{font-size:26px}.aside{display:none}
+  .pn h2{font-size:24px;margin:10px 0 8px}.pn p{font-size:15px;margin-bottom:8px}.stat b{font-size:26px}.aside{display:none}.aside.lim{display:block}
   #cmpBtn{bottom:auto;top:62px}
 }
 </style>
@@ -151,6 +152,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
     <div class="eb">What's next</div>
     <h2>Like where this is going? Let's talk.</h2>
     <p>Click around the prototype and leave notes on what you like and don't. If you want to move ahead, let's schedule a call. We'll go through what you like and what you don't, then talk prices, budget, timeline, and what I'd need from y'all. Questions before then? Just email or text me.</p>
+    <p class="aside lim"><b>A heads up:</b> the prototype is a starting point, not a final build. I haven't built on Shopify before, and Shopify themes have some limits, so a few details may need to shift. I'm confident I can get it really close to this.</p>
     <button class="btn try" type="button" id="tryBtn">Try the prototype <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></button><br>
     <button class="top" type="button" id="toTop">Start over</button>
   </div>
