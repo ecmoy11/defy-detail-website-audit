@@ -994,9 +994,9 @@ function pDelete(id) { pGone.add(id); pSave('defy-proto-deleted', pGone); pNotes
 async function pSync() {
   if (!/^https:/.test(NOTES_API)) return;
   try { const r = await fetch(NOTES_API, { cache: 'no-store' }); const remote = await r.json(); if (!Array.isArray(remote)) return;
-    const ids = new Set(remote.map(n => n.id)); pNotes = [...remote, ...pNotes.filter(n => n.id && !ids.has(n.id))].filter(n => !pGone.has(n.id)); pKeep(); if (proto.classList.contains('on')) drawPins(); } catch (e) { }
+    const ids = new Set(remote.map(n => n.id)), now = Date.now(); pNotes = [...remote, ...pNotes.filter(n => n.id && !ids.has(n.id) && pMine.has(n.id) && n.t && now - n.t < 120000)].filter(n => !pGone.has(n.id)); pKeep(); if (proto.classList.contains('on')) drawPins(); } catch (e) { pNotes = pNotes.filter(n => pMine.has(n.id) && !pGone.has(n.id)); pKeep(); if (proto.classList.contains('on')) drawPins(); }
 }
-function pSend(n) { if (!/^https:/.test(NOTES_API)) return; fetch(NOTES_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(n) }).then(() => setTimeout(pSync, 1500)).catch(() => { }); }
+function pSend(n) { if (!/^https:/.test(NOTES_API)) return; const { t, ...body } = n; fetch(NOTES_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) }).then(() => setTimeout(pSync, 1500)).catch(() => { }); }
 let pTimer = null;
 function pShow(k) { PSITES[pPage].classList.remove('cur'); PSITES[k].classList.add('cur'); pPage = k; pScr.scrollTop = 0; drawPins(); }
 function pFit() { const k = Math.min(1.5, pScr.clientWidth / 1440); pFrame.style.transform = `scale(${k})`; pFrame.style.height = (PSITES[pPage].offsetHeight * k) + 'px'; }
@@ -1031,7 +1031,7 @@ function localNote(site, x, y) {
   const whoIn = f.querySelector('.who'), asl = f.querySelector('.asline'), lbl = f.querySelector('.wholbl'); whoIn.value = who;
   if (who) { asl.hidden = false; asl.querySelector('b').textContent = who; lbl.hidden = true; }
   asl.querySelector('.chg').onclick = () => { asl.hidden = true; lbl.hidden = false; whoIn.focus(); whoIn.select(); };
-  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { asl.hidden = true; lbl.hidden = false; whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), page: pPage, x: Math.round(x), y: Math.round(y), text, kind, name }; pNotes.push(n); pMine.add(n.id); pSave('defy-proto-mine', pMine); pKeep(); pSend(n); f.remove(); drawPins(); };
+  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { asl.hidden = true; lbl.hidden = false; whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } const n = { t: Date.now(), id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), page: pPage, x: Math.round(x), y: Math.round(y), text, kind, name }; pNotes.push(n); pMine.add(n.id); pSave('defy-proto-mine', pMine); pKeep(); pSend(n); f.remove(); drawPins(); };
   site.appendChild(f); (who ? f.querySelector('textarea') : whoIn).focus();
 }
 pFrame.addEventListener('click', async e => {
