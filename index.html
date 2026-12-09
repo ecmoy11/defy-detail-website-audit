@@ -558,6 +558,20 @@ mark.hl.on{background-size:100% 100%}
   <section class="callb" id="nv-call"><small>PROUDLY SERVING THE GREATER CHATTANOOGA AREA</small><h3 style="margin-top:14px;font-size:40px">Call or text to get a quote &amp; schedule.</h3><div class="ph">(423) 682-2628</div><small>10% of every sale supports Chattanooga's nonprofit community. · Dare to Detail Different™</small></section>
   <footer class="ft" data-ft></footer>
 </div>
+<div class="site nw" data-page="business">
+  <header class="hd" data-hd="For Business"></header>
+  <div class="ban" id="nb-ban" style="height:520px;background:#242833"><div class="kick" style="color:#ff1a1a">For business · Chattanooga, TN</div><h1>Your brand.<br>Our chemistry.</h1><p>Private label, wholesale, and fleet programs from the people who blend, bottle, and ship every product.</p></div>
+  <section class="sec"><div class="kick">What we do for businesses</div><h3>Three ways to work with us.</h3>
+    <div class="cols3" id="nb-ways">
+      <article class="tile"><div class="im phx">COLUMN IMAGE · 3:2<span>Defy bottles with a partner's label</span></div><div class="tx"><h6>Private label &amp; contract manufacturing</h6><ul><li>Your brand on our chemistry</li><li>Private label and branded product programs</li><li>Custom kitting and co-packing</li></ul><a class="lk" href="#">Start a business inquiry</a></div></article>
+      <article class="tile"><div class="im" style="background-image:url(img/hero-lineup.webp)"></div><div class="tx"><h6>Wholesale &amp; bulk supply</h6><ul><li>16 oz bottles up to 250-gallon formats</li><li>For detailers, car washes, and shops</li><li>Car wash and high-volume wash support</li></ul><a class="lk" href="#">Start a business inquiry</a></div></article>
+      <article class="tile"><div class="im" style="background-image:url(img/car-clean.webp)"></div><div class="tx"><h6>Defy FleetCare&trade;</h6><ul><li>Fleet cleaning and maintenance programs</li><li>Up to 30% off, custom pricing at 25+ vehicles</li><li>Commercial fleets, dealerships, and more</li></ul><a class="lk" href="#">Fleet programs</a></div></article>
+    </div></section>
+  <section class="sec" id="nb-ful" style="background:#fafafa"><div class="kick">Fulfillment &amp; support</div><h3>Supply that keeps up with you.</h3>
+    <div class="q4"><div><b>Warehousing &amp; delivery</b><span>Regional warehousing and reliable delivery programs.</span></div><div><b>Automatic replenishment</b><span>Restocks run on a schedule, so you don't run out.</span></div><div><b>Inventory visibility</b><span>Forecasting support across every location.</span></div><div><b>Compliant labeling</b><span>SDS documentation and labeling, handled.</span></div></div></section>
+  <section class="ctab"><div class="kick" style="color:#ff1a1a">Let's talk</div><h3>Launching a line or supplying a fleet?</h3><p style="color:#bbb;margin:14px 0 26px">Call or text (423) 682-2628, or send a business inquiry.</p><div style="display:flex;gap:14px"><a class="b r" href="#">Start a business inquiry</a><a class="b o" href="#">See FleetCare pricing</a></div></section>
+  <footer class="ft" data-ft></footer>
+</div>
 <div class="site nw" data-page="contact">
   <header class="hd" data-hd="Contact"></header>
   <div class="ct" style="height:679px"><div id="nc-info"><div class="kick">Contact</div><h3>Get in touch.</h3><p style="color:#555;margin:16px 0 0">Questions about an order or a product? Send us a note.</p>
@@ -981,7 +995,7 @@ $$('[data-ft]', pFrame).forEach(f => f.innerHTML = NW.el.querySelector('[data-ft
 $$('[data-grid]', pFrame).forEach(g => g.innerHTML = Object.keys(PRODUCTS).map(card).join(''));
 $$('[data-cards]', pFrame).forEach(g => g.innerHTML = g.dataset.cards.split(',').map(card).join(''));
 const PSITES = {}; $$('.site', pFrame).forEach(sv => PSITES[sv.dataset.page] = sv);
-const ROUTE = { 'shop': 'shop', 'shop products': 'shop', 'view all products': 'shop', 'shop the combo': 'shop', 'detailing services': 'services', 'book a detail': 'services', 'see packages': 'services', 'see pricing': 'services', 'schedule a detail': 'services', 'for business': 'about', 'about us': 'about', 'our story': 'about', 'fleet programs': 'services', 'wholesale & private label': 'contact', 'contact': 'contact', 'work with us': 'contact', 'try the full combo': 'product' };
+const ROUTE = { 'shop': 'shop', 'shop products': 'shop', 'view all products': 'shop', 'shop the combo': 'shop', 'detailing services': 'services', 'book a detail': 'services', 'see packages': 'services', 'see pricing': 'services', 'schedule a detail': 'services', 'for business': 'business', 'start a business inquiry': 'contact', 'see fleetcare pricing': 'services', 'about us': 'about', 'our story': 'about', 'fleet programs': 'services', 'wholesale & private label': 'business', 'contact': 'contact', 'work with us': 'business', 'try the full combo': 'product' };
 let pPage = 'home', noting = false, reel2 = null, pNotes = []; try { pNotes = JSON.parse(localStorage.getItem('defy-proto-notes') || '[]'); } catch (e) { }
 // Shared notes: saved to Emma's Google Sheet through a small Apps Script, and shown to everyone as pins.
 const NOTES_API = 'https://script.google.com/macros/s/AKfycbwhT9pzFPNx7QMcxTERQ6mqt2lnFDUfcjJZIB2HcxJmml6sGXx1EqXTn_K2kILIcxWG/exec';
