@@ -975,7 +975,7 @@ const PSITES = {}; $$('.site', pFrame).forEach(sv => PSITES[sv.dataset.page] = s
 const ROUTE = { 'shop': 'shop', 'shop products': 'shop', 'view all products': 'shop', 'shop the combo': 'shop', 'detailing services': 'services', 'book a detail': 'services', 'see packages': 'services', 'see pricing': 'services', 'schedule a detail': 'services', 'for business': 'about', 'about us': 'about', 'our story': 'about', 'fleet programs': 'services', 'wholesale & private label': 'contact', 'contact': 'contact', 'work with us': 'contact', 'try the full combo': 'product' };
 let pPage = 'home', noting = false, reel2 = null, pNotes = []; try { pNotes = JSON.parse(localStorage.getItem('defy-proto-notes') || '[]'); } catch (e) { }
 function pShow(k) { PSITES[pPage].classList.remove('cur'); PSITES[k].classList.add('cur'); pPage = k; pScr.scrollTop = 0; drawPins(); }
-function pFit() { const k = Math.min(1, pScr.clientWidth / 1440); pFrame.style.transform = `scale(${k})`; pFrame.style.height = (PSITES[pPage].offsetHeight * k) + 'px'; }
+function pFit() { const k = Math.min(1.5, pScr.clientWidth / 1440); pFrame.style.transform = `scale(${k})`; pFrame.style.height = (PSITES[pPage].offsetHeight * k) + 'px'; }
 function openProto() { proto.classList.add('on'); proto.setAttribute('aria-hidden', 'false'); lenis.stop(); pFit(); drawPins(); $('#pClose').focus(); }
 function closeProto() { proto.classList.remove('on'); proto.setAttribute('aria-hidden', 'true'); lenis.start(); setNoting(false); }
 for (const ev of ['wheel', 'touchstart', 'touchmove']) proto.addEventListener(ev, e => e.stopPropagation(), { passive: true });
