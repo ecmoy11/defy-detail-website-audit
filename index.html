@@ -1,0 +1,1004 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Defy Detail Website Audit</title>
+<meta name="claude:search" content="An interactive, scroll-driven website audit for Defy Detail Supplies. For each page (homepage, about, shop, detailing services, giveaway, contact) the viewer scrolls through a rebuilt copy of the current page in a floating 3D browser window with handwritten notes and looping arrows drawn on top, then the window splits side by side with the redesigned page and the fix takes over. Ends with a spreadsheet-style audit summary that re-sorts itself. Dark stage, red brand light, light cover. Similar to a pitch deck or design review.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Shadows+Into+Light&family=Assistant:wght@400;600;700&family=Archivo:wght@400;500;600;700;800;900&family=Archivo+Narrow:wght@700&family=Jost:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Emma's audit voice: warm, direct, a designer walking a client through their own site, page by page.
+   IDEA: a design review on a dark workbench; she writes on top of their real pages, then swaps in the fix.
+   PICTURE: each live page in a 3D browser window, scrolling with the viewer, ink notes drawn over it.
+   COLOUR and TYPE: audit template (paper #f8f7f3, ink #1c1b19, orange #e8590c) around Defy red/black; Inter, mono eyebrows, Shadows Into Light notes.
+   LAYOUT: chapter tabs on top, window left, short panel right; split screen for before/after; stacks on phones. */
+:root{color-scheme:dark;--paper:#f8f7f3;--ink:#1c1b19;--org:#e8590c;--peach:#f6c3a3;--stage:#0e0d0c;--txt:#f1eee8;--mut:#a9a49b;--red:#e10600}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--stage);color:var(--txt)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!important}.lenis.lenis-stopped{overflow:hidden}
+.eb{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--org)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#spacer{position:relative;width:1px;pointer-events:none}
+#bg{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0}
+#css3d{position:fixed;inset:0;z-index:1}
+</style>
+<canvas id="bg" aria-hidden="true"></canvas>
+<div id="css3d"></div>
+
+<!-- COVER -->
+<style>
+#cover{position:fixed;inset:0;z-index:7;background:var(--paper);color:var(--ink);display:grid;grid-template-rows:auto 1fr auto;padding:clamp(28px,5vw,72px);will-change:transform;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+#cover .top{display:flex;justify-content:space-between;align-items:center}
+#cover .top img{width:clamp(96px,9vw,130px);height:auto}
+#cover .mid{align-self:center}
+#cover h1{font:600 clamp(48px,9vw,124px)/.98 Inter,sans-serif;letter-spacing:-.04em;margin:16px 0 22px;text-wrap:balance}
+#cover .lede{font-size:clamp(17px,1.6vw,20px);color:#5f5b55;max-width:44ch;margin:0 0 30px}
+#cover .enter{display:inline-flex;align-items:center;gap:12px;font:600 17px/1 Inter;color:#fff;background:var(--ink);border:0;border-radius:99px;padding:17px 26px 17px 30px;cursor:pointer;transition:background .2s,transform .2s}
+#cover .enter:hover{background:var(--red);transform:translateY(-2px)}#cover .enter:focus-visible{outline:3px solid var(--org);outline-offset:4px}
+#cover .foot{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;flex-wrap:wrap}
+#cover .by b{display:block;font-weight:600;font-size:15px}#cover .by span{font-size:13px;color:#77736c}
+.sev{display:flex;gap:8px}.sev i{display:block;width:44px;height:5px;border-radius:3px}
+.hint{font-size:13px;color:#77736c}
+</style>
+<section id="cover" aria-label="Cover">
+  <div class="top"><img src="img/logo-ink.png" alt="Defy Detail Supplies logo" width="666" height="296"><span class="hint">defydetail.store</span></div>
+  <div class="mid"><div class="eb">Website audit</div><h1>Defy Detail Supplies</h1>
+    <p class="lede">A page-by-page look at your site: what's working, what's holding it back, and how I'd fix it.</p>
+    <button class="enter" id="enter" type="button">Enter <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9h11M10 4.5 14.5 9 10 13.5"/></svg></button></div>
+  <div class="foot">
+    <div class="by"><b>Prepared by Emma Moystner</b><span>emmamoystner.design · December 2026</span></div>
+    <div class="sev" aria-hidden="true"><i style="background:var(--org)"></i><i style="background:var(--peach)"></i><i style="background:#b9b5ad"></i><i style="background:#6d6a65"></i></div>
+  </div>
+</section>
+
+<!-- TABS -->
+<style>
+#tabs{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:rgba(20,19,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);opacity:0;transition:opacity .5s;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}#tabs.on{opacity:1}
+#tabs button{all:unset;cursor:pointer;font:500 13px/1 Inter,sans-serif;color:#bdb7ad;padding:10px 13px;border-radius:99px;white-space:nowrap;position:relative;overflow:hidden;flex:none}
+#tabs button:hover{color:#fff}#tabs button:focus-visible{outline:2px solid var(--org)}
+#tabs button.cur{color:#fff;background:rgba(255,255,255,.11)}
+#tabs button i{display:none}
+#tabs .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--org);border-radius:2px;pointer-events:none;box-shadow:0 0 8px rgba(232,89,12,.6)}
+#tabs .grp{font:500 10px/1 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--org);padding:0 6px 0 12px;flex:none}
+#tabs button[data-proto]{background:var(--red);color:#fff;font-weight:600;margin-left:8px;padding:10px 16px}
+#tabs button[data-proto]:hover{background:#ff1a12}
+#tabs .sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 4px;flex:none}
+@media(max-width:600px){#tabs button{padding:9px 10px;font-size:12px}}
+</style>
+<nav id="tabs" aria-label="Chapters">
+  <button data-go="cover">Intro<i></i></button><span class="sep"></span><span class="grp">AUDIT</span>
+  <button data-go="home">Homepage<i></i></button><button data-go="about">About us<i></i></button><button data-go="shop">Shop<i></i></button><button data-go="services">Services<i></i></button><button data-go="give">Giveaway<i></i></button><button data-go="contact">Contact us<i></i></button>
+  <span class="sep"></span><button data-go="summary">Summary<i></i></button><button data-go="cta">What's next<i></i></button><button data-proto="1">Try the prototype ↗<i></i></button><span class="prog" id="tabProg"></span>
+</nav>
+
+<!-- PANELS -->
+<style>
+#ui{position:fixed;inset:0;z-index:4;pointer-events:none}
+.pn{position:absolute;left:var(--pl,62vw);top:50%;width:var(--pw,32vw);transform:translateY(-44%);opacity:0;transition:opacity .5s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.pn.on{opacity:1;transform:translateY(-50%)}
+.pn h2{font:600 clamp(28px,2.8vw,40px)/1.08 Inter,sans-serif;letter-spacing:-.025em;margin:14px 0 14px;text-wrap:balance}
+.pn p{margin:0 0 12px;color:#d3cec5;font-size:17px;max-width:42ch}
+.pn em{font-style:normal;color:#fff;background:linear-gradient(transparent 62%,rgba(232,89,12,.55) 62%)}
+.pn.fix .eb{color:#7ed39a}
+.stat{display:flex;gap:14px;align-items:baseline;margin:6px 0 14px;padding:14px 16px;border-radius:12px;background:rgba(255,255,255,.05)}
+.stat b{font:700 34px/1 Inter;color:#fff;letter-spacing:-.02em;flex:none}.stat span{font-size:14px;color:#cfc9bf;line-height:1.4}.stat a{color:var(--mut);font-size:12px;pointer-events:auto}
+.aside{margin-top:14px;padding:14px 16px;border-left:2px solid var(--org);background:rgba(255,255,255,.04);font-size:14px;color:#cfc9bf;line-height:1.5;border-radius:0 10px 10px 0}
+.aside b{color:#fff;display:block;margin-bottom:4px;font-size:13px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:5px 10px 5px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:#e8e3da;margin-top:2px}
+.chip i{width:8px;height:8px;border-radius:50%}
+.pn.center{left:50%;width:min(620px,88vw);text-align:center;transform:translate(-50%,-44%)}.pn.center.on{transform:translate(-50%,-50%)}.pn.center p{margin-inline:auto}
+.pn.left{left:max(6vw,20px);width:min(500px,42vw)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:18px;font-size:14px;color:#cfc9bf}.legend span{display:flex;align-items:center;gap:9px}
+.lg-box{width:34px;height:24px;background:#fff;transform:rotate(-3deg);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.cta{pointer-events:auto}
+.cta .btn{display:inline-flex;gap:10px;align-items:center;margin:10px 5px 0;background:var(--paper);color:var(--ink);text-decoration:none;font:600 16px Inter;padding:15px 24px;border-radius:99px;border:0;cursor:pointer}.cta .btn:hover{background:#fff}
+.cta .btn.try{background:var(--red);color:#fff}.cta .btn.try:hover{background:#ff1a12}.cta .btn.ghost{background:rgba(255,255,255,.1);color:#fff}.cta .btn.ghost:hover{background:rgba(255,255,255,.18)}
+.cta button.top{margin-top:16px;background:none;border:0;color:var(--mut);font:500 14px Inter,sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:10px}
+#cmpBtn{position:fixed;left:50%;bottom:20px;transform:translate(-50%,10px);z-index:5;display:flex;align-items:center;gap:10px;font:600 14px Inter;color:#fff;background:rgba(30,29,27,.85);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);border-radius:99px;padding:12px 18px;cursor:pointer;opacity:0;pointer-events:none;transition:.4s}
+#cmpBtn.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}#cmpBtn:hover{background:#2b2926}#cmpBtn:focus-visible{outline:2px solid var(--org)}
+#cmpBtn svg{flex:none}
+.cl{position:fixed;z-index:4;top:0;left:0;transform:translate(-50%,0);font:600 15px Inter;color:#fff;display:flex;align-items:center;gap:9px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.cl i{width:9px;height:9px;border-radius:50%;background:#77736c}.cl.fx i{background:#7ed39a}.cl.on{opacity:1}
+#edit{position:fixed;left:16px;bottom:16px;z-index:8;display:none;gap:8px;align-items:center}
+#edit.on{display:flex}#edit button{font:600 13px Inter;border:0;border-radius:99px;padding:11px 16px;cursor:pointer;background:var(--paper);color:var(--ink)}#edit button.g{background:rgba(255,255,255,.12);color:#fff}
+#edit span{font-size:12px;color:var(--mut);max-width:220px;line-height:1.35}
+@media(max-width:899px){
+  .pn,.pn.left{left:20px;width:calc(100vw - 40px);top:auto;bottom:24px;transform:translateY(12px)}
+  .pn.on,.pn.left.on{transform:none}.pn.center{bottom:auto;top:56%}
+  .pn h2{font-size:24px;margin:10px 0 8px}.pn p{font-size:15px;margin-bottom:8px}.stat b{font-size:26px}.aside{display:none}
+  #cmpBtn{bottom:auto;top:62px}
+}
+</style>
+<div id="ui">
+  <div class="pn left" data-b="howto">
+    <div class="eb">Audit</div>
+    <h2>Here's how your site is doing today.</h2>
+    <p>We'll go page by page. On each one, I'll show you what I noticed, then how I'd fix it.</p>
+    <div class="legend"><span><i class="lg-box"></i>My notes. Drag any note if it's in the way.</span></div>
+  </div>
+
+  <div class="pn" data-b="home"><div class="eb">Audit · Homepage</div><h2>Lead with what you make.</h2><p>Right now the homepage opens with attitude, not the product. A first-timer can't tell what you sell. Save the backstory for About us.</p><span class="chip"><i style="background:var(--org)"></i>Major</span></div>
+  <div class="pn fix" data-b="homeFix"><div class="eb">The fix · Homepage</div><h2>Show the product, right away.</h2><p>A clear headline (as real text), two clear paths, and products right after. The story and details live on About us.</p>
+    <div class="aside"><b>A note on the hero</b>This could be a really cool spot for a motion design video of your products and detailing services. That's not my specialty, but I can give recommendations on what it should communicate.</div></div>
+  <div class="pn" data-b="about"><div class="eb">Audit · About us</div><h2>Nobody's reading a wall of text.</h2><p>It's about 650 words in one block, and "made in Chattanooga" gets one line at the very bottom.</p><span class="chip"><i style="background:var(--org)"></i>Major</span></div>
+  <div class="pn fix" data-b="aboutFix"><div class="eb">The fix · About us</div><h2>Same story, in pieces.</h2><p>Short sections, real photos, and your proof points (made in the USA, family owned) right up top.</p></div>
+  <div class="pn" data-b="shop"><div class="eb">Audit · Shop</div><h2>The shop page is doing a great job.</h2><p>Great product photos, clear prices, and add to cart right there. Keep it as is.</p><span class="chip"><i style="background:#b9b5ad"></i>Strength</span></div>
+  <div class="pn" data-b="shopP"><div class="eb">Audit · Product page</div><h2>The product pages need a touch.</h2><p>Each one is a long block of text. And it's not clear if the products are concentrates you dilute or ready to use: this page says "concentrated," About us says "ready-to-use, no mixing."</p><span class="chip"><i style="background:var(--peach)"></i>Minor</span></div>
+  <div class="pn fix" data-b="shopFix"><div class="eb">The fix · Product page</div><h2>Same info, easier to scan.</h2><p>A one-line summary, a few key features, and the details tucked into sections. Dilution gets its own spot, so concentrate vs. ready to use is obvious.</p></div>
+  <div class="pn" data-b="services"><div class="eb">Audit · Detailing services</div><h2>This whole page is pictures.</h2><p>It has 99 characters of real text. Your packages and prices are inside images, so Google and AI search likely won't pick them up.</p>
+    <div class="stat"><b>2.5B</b><span>people a month see Google's AI Overviews, which are built from a page's text. <a href="https://dataconomy.com/2026/06/12/ai-overviews-25-billion-monthly-users/" target="_blank" rel="noopener">Google, I/O 2026</a></span></div>
+    <span class="chip"><i style="background:var(--org)"></i>Major</span></div>
+  <div class="pn fix" data-b="servicesFix"><div class="eb">The fix · Detailing services</div><h2>Same info, as real text.</h2><p>Packages, prices, and FleetCare as a real page: easy to read on a phone, and findable by Google and AI.</p></div>
+  <div class="pn" data-b="give"><div class="eb">Audit · Giveaway</div><h2>This link goes to a giveaway that already ended.</h2><p>It sends people off your site to an expired Xbox giveaway. No redesign needed here: just delete the link.</p><span class="chip"><i style="background:#b9b5ad"></i>Quick fix</span></div>
+  <div class="pn" data-b="contact"><div class="eb">Audit · Contact us</div><h2>Contact works.</h2><p>Simple form, clear fields.</p><span class="chip"><i style="background:#b9b5ad"></i>Strength</span></div>
+  <div class="pn fix" data-b="contactFix"><div class="eb">The fix · Contact us</div><h2>Help people pick the right door.</h2><p>Phone, location, and quick links for booking a detail or starting a business inquiry.</p></div>
+
+  <div class="pn center cta" data-b="cta">
+    <div class="eb">What's next</div>
+    <h2>Like where this is going? Let's talk.</h2>
+    <p>Click around the prototype and leave notes on what you like and don't. If you want to move ahead, let's schedule a call. We'll go through what you like and what you don't, then talk prices, budget, timeline, and what I'd need from y'all. Questions before then? Just email or text me.</p>
+    <button class="btn try" type="button" id="tryBtn">Try the prototype <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></button><br>
+    <button class="top" type="button" id="toTop">Start over</button>
+  </div>
+</div>
+<button id="cmpBtn" type="button" aria-pressed="false"><svg width="18" height="14" viewBox="0 0 18 14" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="1" width="7" height="12" rx="1.5"/><rect x="10" y="1" width="7" height="12" rx="1.5"/></svg><span>Compare side by side</span></button>
+<div class="cl" id="clL"><i></i>Today</div><div class="cl fx" id="clR"><i></i>The fix</div>
+<div id="edit"><button type="button" id="copyNotes">Copy notes</button><button type="button" class="g" id="resetNotes">Reset</button><span>Drag a note to move it. Double-click to rewrite it.</span></div>
+
+<!-- SUMMARY (spreadsheet) -->
+<style>
+#sum{position:fixed;inset:0;z-index:5;background:var(--paper);color:var(--ink);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s;overflow:hidden}
+#sum.on{opacity:1;visibility:visible;transition:opacity .45s}
+#sum .wrap{position:absolute;left:50%;top:0;width:1080px;transform-origin:50% 0}
+#sum .hdr{padding-top:84px;display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:22px}
+#sum h2{font:600 38px/1.08 Inter;letter-spacing:-.025em;margin:10px 0 0}
+#sum .counts{display:flex;gap:16px;font-size:13px;color:#55514b}#sum .counts span{display:flex;align-items:center;gap:7px}#sum .counts i{width:20px;height:5px;border-radius:3px}
+#sum .sortbar{display:flex;gap:6px;margin-bottom:12px;font-size:13px;color:#77736c;align-items:center}
+#sum .sortbar b{font-weight:600;color:var(--ink);padding:5px 10px;border-radius:6px;transition:.3s}
+#sum .sortbar b.on{background:var(--ink);color:#fff}
+#sum .sheet{position:relative;border:1px solid #d9d5cc;border-radius:10px;overflow:hidden;background:#fff}
+#sum .row{display:grid;grid-template-columns:48px 1fr 190px 150px 170px;height:44px;align-items:center;font-size:14px;border-bottom:1px solid #ece9e3}
+#sum .row>div{padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:100%;display:flex;align-items:center;border-right:1px solid #ece9e3}
+#sum .row>div:last-child{border-right:0}
+#sum .th{background:#f1efea;font:600 12px Inter;color:#55514b;letter-spacing:.02em;position:relative;z-index:2}
+#sum .th div.on{color:var(--ink);background:#e7e3db}
+#sum .th div.on::after{content:"↓";margin-left:6px;color:var(--org)}
+#sum .body{position:relative}
+#sum .body .row{position:absolute;left:0;right:0;top:0;background:#fff;transition:transform .9s cubic-bezier(.65,0,.25,1)}
+#sum .n{color:#9b978f;font-size:12px;justify-content:center}
+#sum .rt{gap:8px}#sum .rt i{width:9px;height:9px;border-radius:50%;flex:none}
+#sum .wh{color:#55514b}
+#sum .keep{margin-top:14px;font-size:14px;color:#55514b}#sum .keep b{color:var(--ink)}
+</style>
+<section id="sum" aria-label="Audit summary"><div class="wrap" id="sumWrap">
+  <div class="hdr"><div><div class="eb">Audit summary</div><h2 id="sumTitle"></h2></div><div class="counts" id="sumCounts"></div></div>
+  <div class="sortbar">Sorted by <b data-k="0">Location</b><b data-k="1">Rating</b><b data-k="2">When to fix it</b></div>
+  <div class="sheet"><div class="row th"><div></div><div>Problem</div><div data-k="0">Location</div><div data-k="1">Rating</div><div data-k="2">When</div></div><div class="body" id="sumBody"></div></div>
+</div></section>
+
+<!-- WINDOW + INK -->
+<style>
+.win{width:1440px;height:944px;border-radius:20px;overflow:hidden;background:#0b0b0b;box-shadow:0 80px 160px rgba(0,0,0,.65),0 0 0 2px rgba(255,255,255,.07)}
+.bar{height:44px;background:#22201e;display:flex;align-items:center;gap:10px;padding:0 20px;position:relative;z-index:3}
+.bar i{width:13px;height:13px;border-radius:50%}.bar i:nth-child(1){background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.url{margin:0 auto;min-width:520px;text-align:center;font:500 15px/30px Inter,sans-serif;color:#c9c4bb;background:#151413;border-radius:8px;padding:0 18px}
+.url b{color:#7ed39a;font-weight:600}
+.vp{height:900px;overflow:hidden;position:relative;background:#fff}
+.site{position:absolute;left:0;top:0;width:1440px;will-change:transform;opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.site.cur{opacity:1;visibility:visible;transition:opacity .35s}
+.dim{position:absolute;inset:0;background:#0e0d0c;opacity:0;pointer-events:none;z-index:6}
+.site a{color:inherit;text-decoration:none}.site img{display:block;max-width:100%}
+.ink{width:1440px;height:944px;pointer-events:none;--inv:2;--nw:220;--nf:23}
+.grp{position:absolute;left:0;top:44px;width:1440px;display:none;will-change:transform}.grp.cur{display:block}
+.grp svg{position:absolute;left:0;top:0;overflow:visible}
+.grp path{fill:none;stroke-width:calc(2.4px*var(--inv));stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .9s cubic-bezier(.6,0,.3,1) .15s,opacity .3s;filter:drop-shadow(0 0 calc(1.2px*var(--inv)) rgba(0,0,0,.45))}
+.grp g{opacity:0;transition:opacity .3s}.grp g.on{opacity:1}.grp g.on path{stroke-dashoffset:0}
+.nb{position:absolute;width:calc(var(--nw)*1px*var(--inv));font:400 calc(var(--nf)*1px*var(--inv))/1.18 "Shadows Into Light",cursive;color:#2a2622;background:#fff;padding:calc(10px*var(--inv)) calc(15px*var(--inv)) calc(11px*var(--inv));border-radius:calc(3px*var(--inv));box-shadow:0 calc(8px*var(--inv)) calc(24px*var(--inv)) rgba(0,0,0,.32);transform:rotate(var(--r,-2deg)) translateY(calc(8px*var(--inv)));opacity:0;transition:transform .5s cubic-bezier(.2,1.4,.4,1),opacity .3s;pointer-events:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.nb.on{opacity:1;transform:rotate(var(--r,-2deg));pointer-events:auto}
+.nb.drag{cursor:grabbing;box-shadow:0 calc(16px*var(--inv)) calc(36px*var(--inv)) rgba(0,0,0,.42);transition:none}
+.tip{position:absolute;width:calc(26px*var(--inv));height:calc(26px*var(--inv));margin:calc(-13px*var(--inv)) 0 0 calc(-13px*var(--inv));border-radius:50%;pointer-events:none;cursor:move;touch-action:none}
+.tip.on{pointer-events:auto}.tip:hover{background:rgba(232,89,12,.18)}
+.nb.gray{background:#ecebe8}.nb.fixn{background:#eef8f0}
+.nb[contenteditable=true]{cursor:text;user-select:text;-webkit-user-select:text;box-shadow:0 0 0 calc(2px*var(--inv)) var(--org)}
+mark.hl{color:inherit;background:linear-gradient(transparent 52%,rgba(255,150,0,.65) 52%) no-repeat;background-size:0 100%;transition:background-size .8s ease .3s}
+mark.hl.on{background-size:100% 100%}
+</style>
+
+<style>
+/* ORIGINAL SITE (Shopify Dawn) */
+.og{font:400 18px/1.8 Assistant,sans-serif;color:#121212;background:#fff;letter-spacing:.03em}
+.og .hd{height:88px;background:#121212;display:flex;align-items:center;padding:0 80px;gap:56px;color:#fff}
+.og .hd img{width:96px}.og .hd nav{display:flex;gap:30px;font-size:13px;letter-spacing:.06em;color:rgba(255,255,255,.8)}
+.og .hd nav a.cur{color:#fff;text-decoration:underline;text-underline-offset:6px}.og .hd .ic,.nw .hd .ic{margin-left:auto;display:flex;gap:22px}
+.og .hero{height:960px;background:url(img/hero-og.webp) center/cover}
+.og .iwt{display:grid;grid-template-columns:572px 572px;gap:56px;justify-content:center;align-items:center;padding:88px 0}
+.og .sq{width:572px;height:572px;background:#fff center/cover no-repeat}
+.og h3{font:600 40px/1.25 Assistant,sans-serif;letter-spacing:.06em;margin:0 0 20px}
+.og .iwt p{margin:0 0 18px;color:rgba(18,18,18,.75)}
+.og .btn{display:inline-block;margin-top:12px;background:#121212;color:#fff;font-size:15px;letter-spacing:.1em;padding:14px 32px}
+.og .chatt{height:560px;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.35)),url(img/chatt-clean.webp) center/cover;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;text-align:center}
+.og .chatt b{font:600 72px/1 Assistant;letter-spacing:.02em}.og .chatt span{max-width:440px;margin-top:16px;font-size:18px}
+.og .ft{height:338px;background:#121212;color:rgba(255,255,255,.75);padding:64px 80px;font-size:15px;display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.og .ft h4{color:#fff;font:600 18px Assistant,sans-serif;margin:0 0 14px;letter-spacing:.06em}
+.og .pg{padding:60px 0 80px}.og .ttl{font:400 52px/1.2 Assistant;letter-spacing:.06em;max-width:1200px;margin:0 auto 40px}
+.og .rte{max-width:726px;margin:0 auto;font-size:18px;line-height:1.8;color:rgba(18,18,18,.75)}
+.og .rte h2{font:400 40px/1.3 Assistant;color:#121212;margin:0 0 20px;letter-spacing:.06em}
+.og .rte h3{font:600 20px/1.5 Assistant;color:#121212;margin:28px 0 8px}.og .rte p{margin:0 0 18px}.og .rte ul{margin:0 0 18px;padding-left:22px}
+.og .cf{max-width:726px;margin:60px auto 0}.og .cf h2{font:400 40px Assistant;margin:0 0 20px;letter-spacing:.06em}
+.og .cf .row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.og .fld{border:1px solid rgba(18,18,18,.55);height:46px;padding:0 14px;display:flex;align-items:center;color:rgba(18,18,18,.6);font-size:16px}
+.og .fld.tall{height:120px;align-items:flex-start;padding-top:12px;margin-bottom:16px}
+.og .shop{display:grid;grid-template-columns:240px 1fr;gap:40px;max-width:1200px;margin:0 auto;padding:30px 0 80px}
+.og .fl h5{font:600 14px Assistant;letter-spacing:.14em;margin:16px 0 10px}.og .fl div{font-size:15px;color:#555}
+.og .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pc .im{aspect-ratio:293/285;border-radius:10px;background:#eee center/cover;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.pc:hover .im{transform:translateY(-6px);box-shadow:0 18px 34px rgba(0,0,0,.15)}
+.pc h6{font:500 17px/1.3 Archivo,sans-serif;margin:14px 0 2px;letter-spacing:0}.pc small{color:#5f5f5f;font:14px Archivo}.pc .pr{font:700 16px Archivo;margin:8px 0 12px;letter-spacing:0}
+.pc .add{display:block;text-align:center;border:1.5px solid #111;border-radius:99px;padding:9px;font:600 15px Archivo;letter-spacing:0;transition:.2s}.pc .add:hover{background:#111;color:#fff}
+.og .prod{display:grid;grid-template-columns:640px 1fr;gap:60px;max-width:1240px;margin:0 auto;padding:50px 0 90px}
+.og .media .big{height:640px;border-radius:12px;background:center/cover}.og .media .th{display:flex;gap:12px;margin-top:12px}.og .media .th i{width:110px;height:110px;border-radius:8px;background:center/cover}
+.og .info .ven{font-size:13px;letter-spacing:.16em;color:#666}.og .info h1{font:400 40px/1.25 Assistant;letter-spacing:.04em;margin:8px 0 14px}.og .info .pp{font-size:20px;margin-bottom:18px}
+.og .qty{border:1px solid #999;width:140px;height:46px;display:flex;align-items:center;justify-content:center;margin-bottom:16px}.og .atc{border:1px solid #121212;height:48px;display:flex;align-items:center;justify-content:center;max-width:440px;margin-bottom:10px}.og .buy{background:#5a31f4;color:#fff;height:48px;display:flex;align-items:center;justify-content:center;max-width:440px;border-radius:4px;margin-bottom:28px;font-weight:600}
+.og .desc{font-size:16px;line-height:1.7;color:rgba(18,18,18,.75);max-width:520px}.og .desc p{margin:0 0 14px}.og .desc b{color:#121212}
+.og .svc{text-align:center;padding-bottom:60px}.og .svc img{margin:0 auto 26px}
+.gw{background:#efefef;font:15px/1.4 Inter,sans-serif;color:#222;min-height:900px;padding:40px 0;display:flex;flex-direction:column;align-items:center}
+.gcard{width:430px;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 4px 20px rgba(0,0,0,.08)}
+.gcard .top{height:420px;background:#d9d9d9;display:flex;flex-direction:column;align-items:center;padding-top:30px}
+.xbox{width:150px;height:200px;background:#fafafa;border-radius:8px;margin-top:20px;position:relative;box-shadow:inset -6px 0 0 #eee}
+.xbox::after{content:"";position:absolute;left:30px;top:24px;width:90px;height:90px;border-radius:50%;background:radial-gradient(#333 30%,#111 31%,#111)}
+.gcard .body{margin:-40px 20px 0;position:relative;background:#fff;border-radius:12px;padding:20px;text-align:center;box-shadow:0 2px 10px rgba(0,0,0,.08)}
+.gcard h4{margin:0 0 14px;font:500 19px Inter}.gcard .cnt{display:flex;justify-content:space-around;font-size:11px;color:#777}.gcard .cnt b{display:block;font-size:20px;color:#222}
+.gcard .ended{font-weight:600;margin:16px 0 6px}.gcard .sm{font-size:13px;color:#555}
+.gcard .foot{background:#111;color:#fff;text-align:center;padding:16px;font-size:13px;margin-top:22px}
+.gw .pw{margin-top:22px;font-size:12px;color:#666;text-align:center}.gw .pw b{display:block;color:#111;font-size:15px}
+</style>
+
+<template id="tpl-og">
+<div class="win"><div class="bar"><i></i><i></i><i></i><div class="url" data-url>defydetail.store</div></div>
+<div class="vp">
+<div class="site og cur" data-page="home">
+  <header class="hd" data-hd="home"></header>
+  <div class="hero" id="h-hero" role="img" aria-label="Welcome to defying the status quo, set in a red-tinted photo of a car being pressure washed"></div>
+  <section class="iwt"><div class="sq" id="h-logo" style="background-image:url(img/logo-sq.webp);background-size:contain"></div>
+    <div><h3>The Next Generation of Car Care</h3><p>The automotive industry has been <mark class="hl" id="h-typo">infiltrated is</mark> mediocre products and subpar services. Our question is "where are the consistent results?" The detailing space needs a refresh! We are here to rise to the challenge and dare to detail differently.</p><a class="btn" href="#">LEARN MORE</a></div></section>
+  <div class="chatt" id="h-chatt"><b>AMERICAN MADE</b><span>All of our chemicals are blended, bottled, capped, and labeled in Chattanooga, TN.</span></div>
+  <section class="iwt"><div><h3 id="h-ser">SERIOUSLY...</h3><p>Most car care companies flaunt unrealistic expectations just to sell you more. With us, what you see is what you get: High quality, high performing products that look great, and are affordable. We are constantly upgrading machinery, and improving our formulas to make sure you're getting the best possible end product.</p><a class="btn" href="#">SHOP NOW</a></div><div class="sq" style="background-image:url(img/cutbs.webp)"></div></section>
+  <section class="iwt"><div class="sq" style="background-image:url(img/polaroid.webp)"></div><div><h3>Family Owned &amp; Operated</h3><p>My name is Paxton, and this is my wife Kylee. We do all of the manufacturing, and shipping for these products here in Chattanooga. Every order goes directly through our hands.</p><a class="btn" href="#">OUR STORY</a></div></section>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site og" data-page="about">
+  <header class="hd" data-hd="about"></header>
+  <div class="pg"><h1 class="ttl">About Us</h1>
+  <div class="rte" id="a-rte">
+    <h2>About Us</h2>
+    <h3>Defy Detail Supplies: Built for Performance. Designed to Scale.</h3>
+    <p>Defy Detail Supplies is a Chattanooga-based manufacturer and service provider delivering professional-grade vehicle care products, detailing services, and scalable operational solutions for individuals, families, businesses, fleet operators, car washes, and detailing professionals.</p>
+    <p>Our Mission is simple: We defy the status quo by creating high-performance products and service programs that help our customers raise the standard of what clean represents.</p>
+    <p>We believe clean vehicles do more than look good—they reinforce professionalism, protect brand image, improve operational efficiency, and create pride in ownership. Whether supporting a single vehicle owner, a growing detailing business, a multi-location car wash, or a nationwide fleet operation, we provide practical solutions built for real-world performance.</p>
+    <h3>More Than a Supplier: We Are A Strategic Partner</h3>
+    <p>Defy Detail Supplies was built to solve a growing problem in the vehicle care industry: the lack of reliable, brand-ready products and scalable support systems that consistently perform under real operating conditions.</p>
+    <p>What started as a commitment to better products evolved into a full-service manufacturing and operational support company focused on helping customers simplify processes, reduce inefficiencies, and maintain professional results at scale.</p>
+    <p>Today, we combine:</p>
+    <ul><li>Private labeling and contract manufacturing</li><li>Ready-to-use (RTU) detailing and cleaning products</li><li>Fleet cleaning and maintenance programs</li><li>Professional detailing services</li><li>Car wash and high-volume wash support solutions</li><li>Enterprise fulfillment, co-packing, and replenishment programs</li></ul>
+    <p>Everything we do is designed to help our customers operate more efficiently while delivering consistent, professional results.</p>
+    <h3 id="a-mid">Solutions Built Around Real Operational Needs</h3>
+    <p>We understand that every customer has different priorities, but the goal is often the same: maintaining vehicles that reflect professionalism, reliability, and care.</p>
+    <p>For fleet operators and commercial businesses, we help maintain clean, compliant, and inspection-ready vehicles while reducing downtime, simplifying supply management, and improving cost predictability across locations.</p>
+    <p>For detailing professionals and car wash operators, we provide high-performance products, standardized systems, and scalable fulfillment solutions that support operational consistency and long-term growth.</p>
+    <p>For individual vehicle owners and families, we deliver professional-grade products and detailing services that make it easier to protect and maintain the appearance and value of their vehicles.</p>
+    <h3>Professional-Grade Products Engineered for Simplicity</h3>
+    <p>Our core product line is designed for effectiveness, consistency, and ease of use across both commercial and retail environments.</p>
+    <p>Our offerings include:</p>
+    <ul><li>All-Purpose Cleaner (APC)</li><li>Serious Suds Car Soap</li><li>Ceramic Quick Coat</li><li>Wheel Wizard wheel cleaner</li><li>Microfiber towels, applicators, and accessories</li></ul>
+    <p>Available in sizes ranging from 16oz bottles to 250-gallon supply formats, our ready-to-use solutions eliminate unnecessary mixing, reduce waste, simplify training, and improve consistency across teams and locations.</p>
+    <h3>Enterprise Fulfillment &amp; Operational Support</h3>
+    <p>Our fulfillment and logistics infrastructure is built to remove friction from your operation and support long-term scalability.</p>
+    <p>We provide:</p>
+    <ul><li>Regional warehousing and reliable delivery programs</li><li>Custom kitting and co-packing</li><li>Private label and branded product programs</li><li>Automated replenishment systems</li><li>Inventory visibility and forecasting support</li><li>SDS/MSDS documentation and compliant labeling</li><li>Direct-to-location shipping and rollout support</li></ul>
+    <p>From single-site operations to multi-location networks, we help ensure dependable supply, operational standardization, and simplified procurement.</p>
+    <h3>Quality Without Compromise</h3>
+    <p>Quality is at the center of everything we manufacture and every service we provide.</p>
+    <p>Every product is developed using high-grade ingredients and produced under strict quality control standards to ensure:</p>
+    <ul><li>Safe and effective performance</li><li>Consistency across every batch</li><li>Regulatory and labeling compliance</li><li>Reliable real-world results</li></ul>
+    <p>Our commitment extends beyond products to the service experience itself—delivering dependable support, responsive communication, and solutions tailored to the operational realities of our customers.</p>
+    <h3>Built to Grow With You</h3>
+    <p>Whether you're launching a product line, managing a fleet, operating a car wash, scaling a detailing business, or simply protecting your personal vehicle, Defy Detail Supplies provides the tools, services, and infrastructure to help you grow with confidence.</p>
+    <p>We help our customers:</p>
+    <ul><li>Bring products and programs to market faster</li><li>Eliminate unnecessary operational complexity</li><li>Improve consistency and efficiency</li><li>Reduce supply chain friction</li><li>Scale without sacrificing quality</li></ul>
+    <p>Ready-to-use solutions. Smarter supply chains. Professional-grade performance.</p>
+    <p id="a-usa">Mixed, bottled, serviced, and shipped with care from Chattanooga, Tennessee.</p>
+    <p>Proudly Made in the USA.</p>
+  </div>
+  <div class="cf"><h2>Schedule Your Detail Today!</h2><div class="row"><div class="fld">Name</div><div class="fld">Email *</div></div><div class="fld" style="margin-bottom:16px">Phone number</div><div class="fld tall">Comment</div><a class="btn" href="#">Send</a></div>
+  </div>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site og" data-page="shop">
+  <header class="hd" data-hd="shop"></header>
+  <div class="pg" style="padding-bottom:0"><h1 class="ttl" style="font-size:40px">ALL DEFY DETAILING PRODUCTS</h1></div>
+  <div class="shop"><div class="fl"><h5>AVAILABILITY</h5><div>☐ In stock<br>☐ Out of stock</div><h5>PRICE</h5><div>$ 0 to 69.99</div></div>
+  <div><div style="display:flex;justify-content:space-between;font:15px Archivo;color:#555;margin-bottom:18px;letter-spacing:0"><span>7 products</span><span>Featured ▾</span></div>
+  <div class="grid" data-grid></div></div></div>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site og" data-page="product">
+  <header class="hd" data-hd="shop"></header>
+  <div class="prod"><div class="media"><div class="big" style="background-image:url(img/suds-main.webp)"></div><div class="th"><i style="background-image:url(img/p-suds.webp)"></i><i style="background-image:url(img/p-combo.webp)"></i><i style="background-image:url(img/p-slinger.webp)"></i></div></div>
+  <div class="info"><div class="ven">DEFY DETAIL SUPPLIES</div><h1>Serious Suds Soap 10:1 (16oz)</h1><div class="pp">$16.00 USD</div><div class="qty">−&nbsp;&nbsp;&nbsp;1&nbsp;&nbsp;&nbsp;+</div><div class="atc">Add to cart</div><div class="buy">Buy with Shop Pay</div>
+  <div class="desc" id="p-desc"><p><b>Product Overview:</b> Introducing Serious Suds Soap, the ultimate choice for car enthusiasts and professionals who demand both performance and pleasure in their car washing routine. This pH neutral, high-foaming car soap is crafted to provide an unmatched cleaning experience, ensuring your vehicle's finish is protected while being treated to a luxurious wash. With its striking green hue and the invigorating scent of green apple, Serious Suds Soap elevates car washing to an art form.</p>
+  <p><b>Key Features:</b><br>pH Neutral Formula: Designed to be gentle on all types of car paint, this soap prevents any damage from pH fluctuations, keeping your car's finish pristine.<br>High Foaming Action: Produces an abundance of rich, thick suds that effectively lift dirt and grime, minimizing the risk of scratches during washing.<br>Vibrant Green Color: The eye-catching green color not only adds fun to the washing process but also helps you see where you've applied the soap for complete coverage.<br>Green Apple Scent: Infused with a crisp, green apple fragrance, it leaves your car not just looking clean but smelling irresistibly fresh.</p>
+  <p><b>Versatile Use:</b><br>Exterior Cleaning: Perfect for washing vehicles of all types, including paint, chrome, glass, and wheels.<br>Safe on All Finishes: Compatible with clear coats, ceramic coatings, and waxed surfaces.</p>
+  <p><b>Chemical Composition:</b><br>Environmentally Conscious: Formulated with biodegradable surfactants to lessen environmental impact.<br>Free from Harsh Chemicals: Avoids harsh solvents, acids, or alkalis that could compromise your vehicle's protective layers.</p>
+  <p><b>Ease of Use:</b><br><mark class="hl" id="p-conc">Concentrated Formula: Dilution guidance provided for both light and heavy cleaning tasks.</mark><br>Application: Suitable for use with a bucket or through foam cannons for an enhanced sudsing experience.<br>Packaging: Available in 16 oz.</p>
+  <p><b>Application Instructions:</b><br>Dilute: Mix roughly 1 ounce of Serious Suds Soap per gallon of water for everyday washing. Increase concentration for tougher jobs.<br>Foam Cannon: 2oz soap and fill the rest with water.<br>Apply: Use with a wash mitt or foam gun to create a thick layer of suds.<br>Wash: Scrub gently, moving from top to bottom to facilitate dirt removal.<br>Rinse: Ensure all soap is rinsed off to avoid any residue on your vehicle.</p>
+  <p><b>Safety and Storage:</b><br>Test on a small, inconspicuous area first if you're uncertain about compatibility.<br>Keep out of reach of children.<br>Store in a cool, dry place to preserve the product's quality and fragrance.</p>
+  <p><b>Why Choose Defy Detail Supplies Serious Suds Soap?</b> Serious Suds Soap is more than just a cleaning agent; it's a celebration of car care. Combining the joy of vibrant color and delightful scent with effective, safe cleaning, it's ideal for those who cherish their vehicle's appearance and the process of maintaining it. Whether for routine cleaning or a detail session, this soap makes every wash a memorable experience</p></div></div></div>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site og" data-page="services">
+  <header class="hd" data-hd="services"></header>
+  <div class="pg" style="padding-bottom:20px"><h1 class="ttl">Detailing Services</h1></div>
+  <div class="svc"><img id="v-1" src="img/svc-1.webp" width="944" height="836" alt="Flyer image: Raise the standard of clean. Detailing and fleet cleaning services."><img id="v-2" src="img/svc-2.webp" width="710" height="3091" alt="Flyer images: Quick Detail, Deep Detail, and Maxx Detail add-ons, with prices."></div>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site" data-page="give"><div class="gw">
+  <div class="gcard" id="g-card"><div class="top"><img src="img/logo-sq.webp" alt="Defy Detail Supplies" style="width:200px;height:auto;mix-blend-mode:multiply"><div class="xbox" aria-hidden="true"></div></div>
+  <div class="body"><h4>Xbox Series S Giveaway!</h4><div class="cnt"><span><b>0</b>Your entries</span><span><b>0 0 0 0</b>Days Hrs Min Sec</span><span><b>280</b>Total entries</span></div>
+  <div class="ended" id="g-ended">Giveaway ended.</div><div class="sm">Oops! This giveaway has ended, stay tuned for our next amazing giveaway.</div></div>
+  <div class="foot">Terms &amp; Rules</div></div>
+  <div class="pw">powered by<b>Giveaway Ninja</b></div>
+</div></div>
+<div class="site og" data-page="contact">
+  <header class="hd" data-hd="contact"></header>
+  <div class="pg"><h1 class="ttl" style="max-width:726px">Contact</h1>
+  <div class="cf" id="c-form" style="margin-top:0"><div class="row"><div class="fld">Name</div><div class="fld">Email *</div></div><div class="fld" style="margin-bottom:16px">Phone number</div><div class="fld tall">Comment</div><a class="btn" href="#">Send</a></div></div>
+  <div style="height:120px"></div>
+  <footer class="ft" data-ft></footer>
+</div>
+</div><div class="dim"></div></div>
+</template>
+
+<style>
+/* NEW SITE (Figma V2) */
+.nw{--red:#d40000;font:400 17px/1.6 Archivo,sans-serif;color:#121212;background:#fff}
+.nw .ann{height:42px;background:#121212;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600}
+.nw .hd{height:88px;background:#121212;display:flex;align-items:center;padding:0 120px;gap:52px;color:#fff;border-top:1px solid #222}
+.nw .hd img{width:92px}.nw .hd nav{display:flex;gap:30px;font-size:15px;font-weight:500;color:#d8d8d8}
+.nw .hd nav a{position:relative}.nw .hd nav a.cur,.nw .hd nav a:hover{color:#fff}.nw .hd nav a.cur::after,.nw .hd nav a:hover::after{content:"";position:absolute;left:0;right:0;bottom:-6px;height:2px;background:var(--red)}
+.nw .hero{height:620px;position:relative;overflow:hidden;background:#e9e7ea url(img/hero-lineup.webp) center/cover}
+.nw .hero .hl2{position:absolute;left:120px;top:50%;transform:translateY(-50%);z-index:2;color:#121212;max-width:600px}.nw .hero .hl2 h1.hh{font:800 68px/.9 Jost,'Futura PT',Futura,sans-serif;letter-spacing:-.015em;text-transform:uppercase;letter-spacing:-.01em;margin:0}.nw .hero .hl2 p{font-size:19px;color:#4a4a4a;margin:18px 0 0}
+.nw .vid{position:absolute;right:120px;bottom:48px;z-index:2;display:flex;align-items:center;gap:10px;background:rgba(18,18,18,.82);color:#fff;font:600 13px Archivo;padding:10px 14px 10px 10px;border-radius:99px}
+.nw .vid i{width:26px;height:26px;border-radius:50%;background:var(--red);display:grid;place-items:center}
+.nw .vid i::after{content:'';border-left:8px solid #fff;border-top:5px solid transparent;border-bottom:5px solid transparent;margin-left:2px}
+.nw .hero canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.nw .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.35),rgba(255,255,255,0) 50%);pointer-events:none}
+.nw .hero .row{display:flex;gap:14px;margin-top:36px}
+.nw .gov{position:absolute;inset:0;z-index:1;pointer-events:none;background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.16) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.16) 1px,transparent 1px);background-size:60px 60px,60px 60px,100% 33.333%,33.333% 100%;background-position:0 0,0 0,0 -1px,-1px 0}
+.nw .gov .c{position:absolute;width:26px;height:26px;border:2px solid rgba(255,255,255,.55)}.nw .gov .tl{left:22px;top:22px;border-right:0;border-bottom:0}.nw .gov .tr{right:22px;top:22px;border-left:0;border-bottom:0}.nw .gov .bl{left:22px;bottom:22px;border-right:0;border-top:0}.nw .gov .br{right:22px;bottom:22px;border-left:0;border-top:0}
+.nw .gov span{position:absolute;font:600 12px/1 "JetBrains Mono",monospace;letter-spacing:.12em;color:rgba(255,255,255,.75);text-transform:uppercase}
+.nw .gov .tc{left:60px;top:30px}.nw .gov .cc{right:60px;top:30px;color:#ff8a80}.nw .gov .shot{left:60px;bottom:30px;color:#fff}
+.nw .tag{position:absolute;right:20px;top:18px;z-index:2;font:700 11px/1 Archivo;letter-spacing:.14em;color:#fff;background:rgba(0,0,0,.5);padding:9px 11px;border-radius:7px}
+.nw .b{display:inline-flex;align-items:center;height:52px;padding:0 30px;border-radius:99px;font-weight:700;font-size:16px;transition:transform .2s,background .2s}
+.nw .b.w{background:#fff;color:#111}.nw .b.w:hover{transform:translateY(-2px);background:#111;color:#fff}
+.nw .b.o{border:2px solid #fff;color:#fff}.nw .b.o:hover{background:#fff;color:#111;transform:translateY(-2px)}
+.nw .b.ok{border:2px solid #121212;color:#121212}.nw .b.ok:hover{background:#121212;color:#fff}
+.nw .b.k{background:#111;color:#fff}.nw .b.k:hover{background:var(--red)}
+.nw .b.r{background:var(--red);color:#fff}.nw .b.r:hover{background:#111}
+.nw .proof{height:112px;background:var(--red);color:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:0 120px;align-items:center}
+.nw .proof div{padding-left:22px;border-left:1px solid rgba(255,255,255,.35)}.nw .proof div:first-child{border:0;padding-left:0}
+.nw .proof b{display:block;font-size:22px;font-weight:800;line-height:1.25}.nw .proof span{font-size:15px}
+.nw .sec{padding:88px 120px}.nw .kick{font-weight:700;font-size:15px;color:var(--red);margin-bottom:10px}
+.nw h3{font:800 50px/.95 Jost,'Futura PT',Futura,sans-serif;letter-spacing:-.01em;margin:0;text-transform:uppercase}
+.nw h1{font:800 76px/.93 Jost,'Futura PT',Futura,sans-serif;letter-spacing:-.015em;margin:0;text-transform:uppercase}
+.nw .cards4{display:grid;grid-template-columns:repeat(4,285px);gap:20px;margin-top:48px}
+.nw .ps{position:absolute;left:12px;top:12px;background:var(--red);color:#fff;font:800 12px Archivo;letter-spacing:.08em;padding:6px 10px;border-radius:99px}
+.nw .pc .im{position:relative}
+.nw .two{display:grid;grid-template-columns:572px 572px;gap:56px;align-items:center}.nw .two p{color:#444;margin:20px 0 26px;font-size:18px}
+.nw .found{display:grid;grid-template-columns:720px 1fr;height:560px;background:#111;color:#fff}
+.nw .found .ph{background:#ededed url(img/polaroid.webp) center/contain no-repeat}
+.nw .found .t{padding:85px 64px}.nw .found .kick,.nw .fleet .kick{color:#ff1a1a!important}.nw .found p{color:#c9c9c9;font-size:18px;margin:18px 0 0}
+.nw .duo{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.nw .tile{border:1.5px solid #e2e2e2;border-radius:14px;overflow:hidden;transition:border-color .2s,transform .3s}.nw .tile:hover{border-color:#111;transform:translateY(-4px)}
+.nw .tile .im{height:391px;background:#ddd center/cover}
+.nw .phx{display:flex;flex-direction:column;align-items:center;justify-content:center;background:repeating-linear-gradient(45deg,#f1f1f1 0 14px,#e8e8e8 14px 28px);color:#4a4a4a;font:700 12px Archivo;letter-spacing:.14em}
+.nw .tile .im.biz,.nw .biz{background:#242833;display:flex;flex-direction:column;align-items:flex-end;justify-content:center;padding:0 48px;color:#fff;font:900 46px/1.02 Archivo;letter-spacing:-.02em;text-transform:uppercase;text-align:right}
+.nw .biz span{color:#ff1a1a}
+.nw .phx span{font:500 15px Archivo;letter-spacing:0;margin-top:6px}
+.nw .tile .tx{padding:26px}.nw .tile h6{font:800 24px/1.2 Archivo;margin:6px 0 10px}.nw .tile p{margin:0 0 14px;color:#555}.nw .lk{font-weight:700;border-bottom:2px solid var(--red)}
+.nw .sign{height:346px;background:#f3f3f3;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.nw .sign h3{font-size:46px;margin:6px 0 26px}
+.nw .sign form{display:flex;gap:10px;background:#fff;border:1.5px solid #ccc;border-radius:99px;padding:4px 4px 4px 22px;width:540px;align-items:center}
+.nw .sign .in{flex:1;color:#5f5f5f;text-align:left}
+.nw .ft{height:344px;background:#121212;color:#bbb;padding:56px 120px 0;display:grid;grid-template-columns:1.3fr 1fr 1fr 1.2fr;gap:40px;font-size:15px;line-height:2;position:relative}
+.nw .ft h4{color:#fff;margin:0 0 6px;font:700 16px Archivo}.nw .ft .cp{position:absolute;left:120px;right:120px;bottom:24px;display:flex;justify-content:space-between;font-size:13px;color:#888;border-top:1px solid #2a2a2a;padding-top:16px}
+.nw .ban{position:relative;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 120px 70px;background-size:cover;background-position:center}
+.nw .ban::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78),rgba(0,0,0,.25))}
+.nw .ban>*{position:relative}.nw .ban p{max-width:620px;font-size:19px;color:#e6e6e6;margin:20px 0 0}
+.nw .ban .kick{color:#ff1a1a}
+.nw .cols3{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.nw .cols3 .tile .im{height:254px}
+.nw .cols3 ul{margin:0 0 14px;padding-left:18px;color:#555;font-size:15px}
+.nw .q4{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:48px}
+.nw .q4 div{border-top:3px solid var(--red);padding-top:18px}.nw .q4 b{display:block;font-size:20px;margin-bottom:6px}.nw .q4 span{color:#555;font-size:15px}
+.nw .ctab{height:454px;background:#111;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.nw .ctab h3{max-width:820px;margin:12px 0 34px;font-size:46px}
+.nw .pk{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:44px}
+.nw .pk article{border:1.5px solid #e2e2e2;border-radius:14px;padding:30px 32px}
+.nw .pk .tm{font-size:13px;font-weight:700;color:var(--red);letter-spacing:.04em}.nw .pk h4{font:800 34px Jost,Futura,sans-serif;text-transform:uppercase;margin:6px 0}
+.nw .pk .pr{font:900 40px Archivo}.nw .pk .pr small{font:500 14px Archivo;color:#5f5f5f;margin-left:8px}
+.nw .pk p{color:#555;margin:10px 0 18px;font-size:15px}.nw .pk .lists{display:grid;grid-template-columns:1fr 1fr;gap:24px;font-size:14px}.nw .pk h5{margin:0 0 8px;font:800 13px Archivo;letter-spacing:.08em;text-transform:uppercase}
+.nw .pk ul{margin:0;padding-left:18px;color:#444;line-height:1.9}
+.nw table{width:100%;border-collapse:collapse;margin-top:40px;font-size:17px}
+.nw th{text-align:left;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#555;padding:14px 24px;border-bottom:2px solid #111}
+.nw td{padding:18px 24px;border-bottom:1px solid #e5e5e5}.nw td:not(:first-child),.nw th:not(:first-child){text-align:right;font-weight:700}
+.nw .ad{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:40px}
+.nw .ad div{background:#f6f6f6;border-radius:14px;padding:26px 30px}.nw .ad h5{margin:0 0 12px;font:800 14px Archivo;letter-spacing:.08em;text-transform:uppercase}
+.nw .ad li{display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #e3e3e3;font-size:16px}.nw .ad ul{list-style:none;margin:0;padding:0}.nw .ad li b{white-space:nowrap}
+.nw .fleet{background:#111;color:#fff}.nw .fleet p{color:#c9c9c9;max-width:900px}
+.nw .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin:34px 0 12px}
+.nw .tiers div{background:#1d1d1d;border-radius:12px;padding:20px 22px}.nw .tiers small{color:#aaa;font-size:14px}.nw .tiers b{display:block;font:900 44px Archivo;color:#fff}.nw .tiers span{color:#ff1a1a;font-weight:700}
+.nw .chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}.nw .chips span{border:1px solid #444;border-radius:99px;padding:8px 14px;font-size:14px;color:#ddd}
+.nw .callb{padding:96px 0;background:var(--red);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.nw .callb .ph{font:900 72px Archivo;margin:20px 0}.nw .callb small{font-size:16px}
+.nw .form{max-width:760px;margin:0 auto}.nw .fg{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:28px}
+.nw .f{border:1.5px solid #9a9a9a;border-radius:10px;height:52px;padding:0 16px;display:flex;align-items:center;color:#5f5f5f}.nw .f.w{grid-column:1/-1}.nw .f.t{grid-column:1/-1;height:130px;align-items:flex-start;padding-top:14px}
+.nw .ct{display:grid;grid-template-columns:420px 1fr;gap:90px;padding:88px 120px}
+.nw .ct dl{margin:30px 0 0}.nw .ct dt{font-size:13px;font-weight:700;color:#5f5f5f;margin-top:18px}.nw .ct dd{margin:2px 0 0;font-size:17px;font-weight:600}.nw .ct dd a{border-bottom:2px solid var(--red)}
+.nw .shp{display:grid;grid-template-columns:220px 1fr;gap:60px;padding:48px 120px 80px}
+.nw .flt h5{margin:0 0 10px;font:800 13px Archivo;letter-spacing:.08em;text-transform:uppercase}.nw .flt label{display:flex;gap:10px;align-items:center;color:#444;font-size:15px;margin:8px 0}.nw .flt label i{width:16px;height:16px;border:1.5px solid #999;border-radius:4px}
+.nw a:focus-visible,.pc a:focus-visible{outline:3px solid #2563eb;outline-offset:3px;border-radius:6px}
+.nw .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.nw .np{display:grid;grid-template-columns:629px 1fr;gap:56px;padding:40px 120px 80px}
+.nw .np .big{height:629px;border-radius:14px;background:center/cover}.nw .np .th{display:flex;gap:12px;margin-top:12px}.nw .np .th i{width:148px;height:148px;border-radius:10px;background:center/cover}
+.nw .crumb{font-size:14px;color:#5f5f5f}.nw .np h1.t{font:800 48px/.95 Jost,Futura,sans-serif;text-transform:uppercase;margin:18px 0 14px;letter-spacing:-.01em}.nw .pr2{font:800 28px Archivo}.nw .sum{color:#444;font-size:18px;margin:16px 0 22px}
+.nw .buyrow{display:flex;gap:12px;align-items:center}.nw .buyrow .q{border:1.5px solid #ccc;border-radius:99px;height:52px;padding:0 20px;display:flex;align-items:center;font-weight:700}
+.nw .sp{display:flex;justify-content:center;align-items:center;height:52px;border-radius:99px;background:#5a31f4;color:#fff;font-weight:700;margin-top:10px}
+.nw .badges{display:flex;gap:22px;margin:18px 0 10px;font-weight:600;font-size:15px}
+.nw .acc{border-top:1px solid #e3e3e3;padding:16px 0}.nw .acc h5{margin:0;font:800 16px Archivo;display:flex;justify-content:space-between}.nw .acc p{color:#444;margin:12px 0}.nw .acc ul{margin:0;padding-left:18px;color:#444;font-size:15px;line-height:1.8}
+</style>
+<template id="tpl-nw">
+<div class="win"><div class="bar"><i></i><i></i><i></i><div class="url" data-url>defydetail.store · <b>the fix</b></div></div>
+<div class="vp">
+<div class="site nw cur" data-page="home">
+  <header class="hd" data-hd="Home" id="n-hd"></header>
+  <div class="hero" id="n-hero"><div class="hl2"><h1 class="hh">Welcome<br>to defying<br>the<br>status<br>quo.</h1><p>Professional-grade car care, blended and bottled in Chattanooga.</p>
+    <div class="row" id="n-btns"><a class="b k" href="#">Shop products</a><a class="b ok" href="#">Book a detail</a></div></div><div class="vid"><i></i>Video idea: your products and detailing services in motion</div></div>
+  <section class="sec" style="height:790px"><div class="kick">The lineup</div><div style="display:flex;justify-content:space-between;align-items:flex-end"><h3>Everything you need.<br>Nothing you don't.</h3><a href="#" class="lk">View all products</a></div>
+    <div class="cards4" id="n-grid" data-cards="combo,ceramic,suds,slinger"></div></section>
+  <section class="sec two" id="n-ser" style="height:748px;background:#fafafa"><div style="width:572px;height:572px;border-radius:14px;background:url(img/cutbs.webp) center/cover"></div>
+    <div><div class="kick">Seriously</div><h3>What you see is what you get.</h3><p>Most car care brands flaunt unrealistic results just to sell you more. Ours are high quality, high performing, look great on the shelf, and stay affordable.</p><a class="b k" href="#">Try the full combo</a></div></section>
+  <section class="found" id="n-found"><div class="ph"></div><div class="t"><div class="kick">Family owned &amp; operated</div><h3>Every order goes through our hands.</h3><p>We're Paxton and Kylee. We do all of the manufacturing and shipping for these products ourselves, right here in Chattanooga.</p><p>We're constantly upgrading our machinery and improving our formulas to make sure you get the best possible end product.</p><a class="b w" href="#" style="margin-top:26px">Our story</a></div></section>
+  <section class="sec" style="height:912px"><div class="kick">Beyond the bottle</div><h3>Let us do it, or let us supply it.</h3>
+    <div class="duo" id="n-duo">
+      <article class="tile"><div class="im" style="background-image:url(img/slinger-hood.webp)"></div><div class="tx"><div class="kick">Detailing services</div><h6>Professional detailing around Chattanooga</h6><p>Quick Detail from $100, Deep Detail from $250, and Defy FleetCare™ for fleets.</p><a class="lk" href="#">See packages</a></div></article>
+      <article class="tile"><div class="im biz" id="n-biz">Your brand.<br><span>Our chemistry.</span></div><div class="tx"><div class="kick">For business</div><h6>Wholesale, private label &amp; fleet programs</h6><p>Bulk supply, your brand on our chemistry, and fulfillment that scales.</p><a class="lk" href="#">Work with us</a></div></article>
+    </div></section>
+  <section class="sign" id="n-sign"><div class="kick">Join the crew</div><h3>First dibs on new drops.</h3><form onsubmit="return false"><span class="in">Your email</span><a class="b k" href="#" style="height:46px">Subscribe</a></form></section>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site nw" data-page="about">
+  <header class="hd" data-hd="About Us"></header>
+  <div class="ban" id="na-ban" style="height:623px;background-image:url(img/chatt-clean.webp)"><div class="kick">About Defy Detail · Chattanooga, TN</div><h1>Built for performance.<br>Designed to scale.</h1><p>We make professional-grade vehicle care products and run the programs behind them, for weekend washers, pro detailers, and entire fleets.</p></div>
+  <div class="proof" id="na-proof"><div><b>Made in USA</b><span>Blended, bottled, capped &amp; labeled in TN</span></div><div><b>Family owned</b><span>Run by Paxton &amp; Kylee</span></div><div><b>16 oz → 250 gal</b><span>Bottles to bulk supply formats</span></div><div><b>Private label</b><span>Your brand, our chemistry</span></div></div>
+  <section class="found" id="na-story"><div class="ph"></div><div class="t"><div class="kick">Our story</div><h3>The detailing space needed a refresh.</h3><p>The automotive industry has been flooded with mediocre products and subpar services. Our question was simple: where are the consistent results?</p><p>We're Paxton and Kylee. We started Defy to answer that, and today we manufacture and ship every product ourselves in Chattanooga.</p></div></section>
+  <section class="sec" style="height:809px"><div class="kick">Who we work with</div><h3>One supplier. Three kinds of customers.</h3>
+    <div class="cols3" id="na-who">
+      <article class="tile"><div class="im phx">COLUMN IMAGE · 3:2<span>Clean fleet vans at a customer lot</span></div><div class="tx"><h6>Fleets &amp; commercial</h6><ul><li>Inspection-ready vehicles at every location</li><li>Less downtime, sharper brand image</li><li>One supply program for every site</li></ul><a class="lk" href="#">Fleet programs</a></div></article>
+      <article class="tile"><div class="im phx">COLUMN IMAGE · 3:2<span>Detailer in a bay, Defy product on the cart</span></div><div class="tx"><h6>Detailers, washes &amp; brands</h6><ul><li>Products and systems that scale with you</li><li>Wholesale and bulk formats</li><li>Private label manufacturing</li></ul><a class="lk" href="#">Wholesale &amp; private label</a></div></article>
+      <article class="tile"><div class="im" style="background-image:url(img/suds-slinger.webp)"></div><div class="tx"><h6>Owners &amp; families</h6><ul><li>Pro results at home, or let us handle it</li><li>The same products the pros use</li><li>Professional detailing services</li></ul><a class="lk" href="#">Shop products</a></div></article>
+    </div></section>
+  <section class="sec" id="na-q" style="height:458px;background:#fafafa"><div class="kick">Quality without compromise</div><h3>Every batch. Every bottle.</h3>
+    <div class="q4"><div><b>Safe &amp; effective</b><span>Safe and effective performance.</span></div><div><b>Batch consistency</b><span>Strict quality control, batch after batch.</span></div><div><b>Compliant labeling</b><span>Regulatory and SDS standards, handled.</span></div><div><b>Responsive service</b><span>Responsive communication and tailored service.</span></div></div></section>
+  <section class="ctab"><div class="kick" style="color:#ff1a1a">Let's get to work</div><h3>Launching a line, supplying a fleet, or just want it spotless?</h3><div style="display:flex;gap:14px"><a class="b r" href="#">Work with us</a><a class="b o" href="#">Schedule a detail</a></div></section>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site nw" data-page="shop">
+  <header class="hd" data-hd="Shop"></header>
+  <section style="height:258px;padding:56px 120px 0;background:#f6f6f6" id="ns-ban"><div class="kick">Shop</div><h3>All Defy products</h3><p style="color:#555;margin:16px 0 0;font-size:18px">Concentrated chemicals and tools, made and shipped from Chattanooga.</p></section>
+  <div class="shp"><div class="flt" id="ns-flt"><h5>Type</h5><label><i></i>Chemicals</label><label><i></i>Tools &amp; accessories</label><h5 style="margin-top:26px">Use</h5><label><i></i>Wash</label><label><i></i>Wheels</label><label><i></i>Protect</label><label><i></i>Interior</label></div>
+    <div><div style="display:flex;justify-content:space-between;color:#555;font-size:15px;margin-bottom:18px"><span>7 products</span><span>Featured ▾</span></div><div class="grid3" data-grid></div></div></div>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site nw" data-page="product">
+  <header class="hd" data-hd="Shop"></header>
+  <div class="np"><div><div class="big" style="background-image:url(img/suds-main.webp)"></div><div class="th"><i style="background-image:url(img/p-suds.webp)"></i><i style="background-image:url(img/p-combo.webp)"></i><i style="background-image:url(img/p-slinger.webp)"></i></div></div>
+  <div class="inf"><div class="crumb">Home / Shop / Serious Suds</div><h1 class="t">Serious Suds Soap 10:1 (16 oz)</h1><div class="pr2">$16.00</div><p class="sum" id="np-sum">pH-neutral, high-foaming car soap with a green apple scent. Gentle on every finish.</p>
+  <div class="buyrow"><span class="q">−&nbsp;&nbsp;1&nbsp;&nbsp;+</span><a class="b k" href="#" style="flex:1;justify-content:center">Add to cart · $16.00</a></div><a class="sp" href="#">Buy with Shop Pay</a>
+  <div class="badges"><span>✓ Made in USA</span><span>✓ Family owned</span></div>
+  <div class="acc open" id="np-ov"><h5>Overview<i>–</i></h5><p>A pH-neutral, high-foaming car soap for enthusiasts and pros who want performance and a wash that feels good.</p><ul><li><b>pH neutral formula:</b> gentle on all types of car paint.</li><li><b>High foaming action:</b> thick suds lift dirt and grime, minimizing scratches.</li><li><b>Safe on all finishes:</b> clear coats, ceramic coatings, and waxed surfaces.</li><li><b>No harsh chemicals:</b> biodegradable surfactants.</li></ul></div>
+  <div class="acc"><h5>How to use<i>+</i></h5></div><div class="acc" id="np-dil"><h5>Dilution<i>+</i></h5></div><div class="acc"><h5>Safety &amp; storage<i>+</i></h5></div><div class="acc"><h5>Shipping &amp; returns<i>+</i></h5></div></div></div>
+  <section style="background:var(--red);color:#fff;height:160px;display:flex;align-items:center;justify-content:space-between;padding:0 120px"><div><div style="font-weight:700">Better together</div><div style="font:900 30px Archivo;text-transform:uppercase">Get all 4 chemicals for $69.99</div></div><a class="b w" href="#">Shop the combo</a></section>
+  <section class="sec" style="height:671px"><h3 style="font-size:40px">You may also like</h3><div class="cards4" data-cards="combo,ceramic,apc,wheel"></div></section>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site nw" data-page="services">
+  <header class="hd" data-hd="Detailing Services"></header>
+  <div class="ban" style="height:560px;background-image:url(img/car-clean.webp);background-position:center 35%" id="nv-ban"><div class="kick">Detailing &amp; fleet cleaning · Greater Chattanooga area</div><h1>Raise the standard of clean.</h1><p>Our products. Our team. Our standard.</p><div style="display:flex;gap:14px;margin-top:28px"><a class="b r" href="#">Call or text (423) 682-2628</a><a class="b o" href="#">See pricing</a></div></div>
+  <section class="sec"><div class="kick">Detailing packages</div><h3>Quick or deep. You pick.</h3>
+    <div class="pk" id="nv-pk">
+      <article><div class="tm">ESTIMATED TIME · 1–2 HOURS</div><h4>Quick Detail</h4><div class="pr">$100<small>starting at (sedan)</small></div><p>Best for routine maintenance detailing designed to keep vehicles, trucks, and equipment clean, protected, and professionally maintained.</p><div class="lists"><div><h5>Exterior</h5><ul><li>Hand wash and dry</li><li>Wheel and tire cleaning</li><li>Tire shine application</li><li>Exterior window cleaning</li><li>Spray wax protection</li></ul></div><div><h5>Interior</h5><ul><li>Vacuum seats, carpets, and floor mats</li><li>Wipe down dashboard, console, and door panels</li><li>Interior window cleaning</li><li>Light dust and debris removal</li></ul></div></div></article>
+      <article><div class="tm">ESTIMATED TIME · 3–5 HOURS</div><h4>Deep Detail</h4><div class="pr">$250<small>starting at (sedan)</small></div><p>Best for seasonal cleaning, resale prep, neglected interiors, and work vehicles.</p><div class="lists"><div><h5>Exterior</h5><ul><li>Everything in Quick Detail, plus:</li><li>Bug and tar removal</li><li>Clay bar treatment</li><li>Premium wax or paint sealant</li><li>Door jamb cleaning</li><li>Trim cleaning and conditioning</li></ul></div><div><h5>Interior</h5><ul><li>Deep vacuum including trunk/cargo area</li><li>Carpet and floor mat shampoo</li><li>Seat cleaning and conditioning</li><li>Vents, cupholders, and crevices</li><li>Dashboard, console, and door panels</li><li>Odor treatment</li></ul></div></div></article>
+    </div></section>
+  <section class="sec" style="background:#fafafa" id="nv-price"><div class="kick">Pricing by vehicle</div><h3>What it costs.</h3>
+    <table><thead><tr><th>Vehicle type</th><th>Quick Detail</th><th>Deep Detail</th></tr></thead><tbody><tr><td>Sedan</td><td>$100</td><td>$250</td></tr><tr><td>SUV / crossover</td><td>$125</td><td>$300</td></tr><tr><td>Pickup truck</td><td>$135</td><td>$350</td></tr><tr><td>Semi-truck (tractor only)</td><td>$160</td><td>$400</td></tr><tr><td>Semi-truck + trailer</td><td>$250</td><td>$600</td></tr><tr><td>Heavy / construction equipment</td><td colspan="2">Quote based on size + scope</td></tr></tbody></table></section>
+  <section class="sec"><div class="kick">Maxx Detail add-ons</div><h3>Exterior &amp; interior enhancements.</h3>
+    <p style="color:#555;max-width:820px;margin:18px 0 0">Add-on pricing starts at the base rate listed and may increase up to $100+ depending on vehicle size, condition, and severity of treatment needed.</p>
+    <div class="ad"><div><h5>Exterior add-ons</h5><ul><li>Machine polish / one-step paint correction<b>from $250</b></li><li>Scratch &amp; swirl reduction<b>from $150</b></li><li>Ceramic spray protection<b>from $80</b></li><li>Engine bay cleaning<b>from $50</b></li><li>Headlight restoration<b>from $80</b></li><li>Trim restoration<b>from $75</b></li></ul></div>
+    <div><h5>Interior add-ons</h5><ul><li>Steam cleaning &amp; sanitization<b>from $100</b></li><li>Deep stain removal<b>from $50</b></li><li>Pet hair removal<b>from $75</b></li><li>Intensive odor elimination<b>from $100</b></li></ul></div></div></section>
+  <section class="sec fleet" id="nv-fleet"><div class="kick" style="color:#ff1a1a">Defy FleetCare™</div><h3>Professional fleet cleaning &amp; reconditioning.</h3>
+    <p style="margin-top:18px">Your fleet is a direct reflection of your business. Defy FleetCare™ delivers scalable fleet cleaning and reconditioning programs designed to keep your vehicles clean, protected, and customer-ready.</p>
+    <div class="tiers"><div><small>5–9 vehicles</small><b>20%</b><span>off</span></div><div><small>10–14 vehicles</small><b>25%</b><span>off</span></div><div><small>15–24 vehicles</small><b>30%</b><span>off</span></div><div><small>25+ vehicles</small><b>Custom</b><span>contract pricing</span></div></div>
+    <p style="font-size:15px">Fleet Growth Pricing™: the more vehicles serviced, the greater your savings.</p>
+    <div class="q4" style="margin-top:30px"><div><b>Consistent image</b><span style="color:#bbb">Clean, polished, customer-ready.</span></div><div><b>Lower long-term costs</b><span style="color:#bbb">Routine care prevents expensive restoration.</span></div><div><b>Flexible scheduling</b><span style="color:#bbb">Daily, weekly, monthly, or custom.</span></div><div><b>Fair pricing</b><span style="color:#bbb">Based on type, condition, frequency, size.</span></div></div>
+    <div class="chips"><span>Commercial fleets</span><span>Dealerships &amp; inventory lots</span><span>Utility &amp; service vehicles</span><span>Semi-trucks &amp; trailers</span><span>Construction &amp; heavy equipment</span><span>Rental &amp; transportation fleets</span><span>Corporate &amp; executive vehicles</span><span>Luxury &amp; collector collections</span></div></section>
+  <section class="callb" id="nv-call"><small>PROUDLY SERVING THE GREATER CHATTANOOGA AREA</small><h3 style="margin-top:14px;font-size:40px">Call or text to get a quote &amp; schedule.</h3><div class="ph">(423) 682-2628</div><small>10% of every sale supports Chattanooga's nonprofit community. · Dare to Detail Different™</small></section>
+  <footer class="ft" data-ft></footer>
+</div>
+<div class="site nw" data-page="contact">
+  <header class="hd" data-hd="Contact"></header>
+  <div class="ct" style="height:679px"><div id="nc-info"><div class="kick">Contact</div><h3>Get in touch.</h3><p style="color:#555;margin:16px 0 0">Questions about an order or a product? Send us a note.</p>
+    <dl><dt>Call or text</dt><dd>(423) 682-2628</dd><dt>Based in</dt><dd>Chattanooga, Tennessee</dd><dt>Booking a detail?</dt><dd><a href="#">Use the detailing request form</a></dd><dt>Business inquiry?</dt><dd><a href="#">Start a business inquiry</a></dd></dl></div>
+    <div class="form" style="margin:0;max-width:none"><div class="fg" style="margin-top:0"><div class="f">Name</div><div class="f">Email *</div><div class="f w">Phone number</div><div class="f t">Comment</div></div><a class="b k" href="#" style="margin-top:20px">Send</a></div></div>
+  <footer class="ft" data-ft></footer>
+</div>
+</div><div class="dim"></div></div>
+</template>
+
+<!-- PROTOTYPE -->
+<style>
+#proto{position:fixed;inset:0;z-index:20;background:#0e0d0c;display:none;flex-direction:column}
+#proto.on{display:flex}
+#proto .pbar{height:56px;flex:none;display:flex;align-items:center;gap:14px;padding:0 16px;background:#1a1917;border-bottom:1px solid #2a2826;color:#fff}
+#proto .pbar b{font:600 14px Inter}#proto .pbar small{color:var(--mut);font-size:13px}
+#proto .pbar .sp{flex:1}
+#proto .pbar button{font:600 13px Inter;border:0;border-radius:99px;padding:10px 15px;cursor:pointer;background:rgba(255,255,255,.1);color:#fff;display:flex;align-items:center;gap:8px}
+#proto .pbar button:hover{background:rgba(255,255,255,.18)}#proto .pbar button:focus-visible{outline:2px solid var(--org)}
+#proto .pbar button.on{background:var(--org)}
+#proto .pbar button[hidden]{display:none}
+#proto .pbar #pClose{background:var(--paper);color:var(--ink)}
+#proto .scr{flex:1;overflow:auto;overscroll-behavior:contain;position:relative}
+#proto .frame{width:1440px;transform-origin:0 0;position:relative}
+#proto .site{position:relative!important;transform:none!important;display:none;opacity:1!important;visibility:visible!important}
+#proto .site.cur{display:block}
+#proto.noting .scr{cursor:crosshair}#proto.noting .site *{cursor:crosshair!important}
+#proto .ptip{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:3;background:var(--org);color:#fff;font:600 13px Inter;padding:8px 14px;border-radius:99px;display:none}
+#proto.noting .ptip{display:block}
+.pin{position:absolute;z-index:9;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 4px;background:var(--org);color:#fff;font:700 13px/30px Inter;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3);transform:rotate(-45deg)}
+.pin span{display:block;transform:rotate(45deg)}
+.pform{position:absolute;z-index:10;width:300px;background:#fff;color:#1c1b19;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px Inter}
+.pform textarea{background:#fff;color:#1c1b19;width:100%;height:84px;border:1px solid #ddd;border-radius:8px;padding:10px;font:15px Inter;resize:vertical}
+.pform .r{display:flex;gap:6px;margin:10px 0}.pform .r button,.pform .go{color:#1c1b19;border:1px solid #ccc;background:#fff;border-radius:99px;padding:7px 12px;font:600 13px Inter;cursor:pointer}
+.pform .r button.on{background:#1c1b19;color:#fff;border-color:#1c1b19}.pform .go{background:var(--org);border-color:var(--org);color:#fff;float:right}
+</style>
+<section id="proto" aria-label="New site prototype" aria-hidden="true" data-lenis-prevent>
+  <div class="pbar"><b>The prototype</b><small>Click around like a real visitor.</small><span class="sp"></span>
+    <button type="button" id="pNote"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 2h10v7H6l-3 3V9H2z"/></svg>Leave a note</button>
+    <button type="button" id="pCopy" hidden>Copy my notes</button>
+    <button type="button" id="pClose">Back to the walkthrough</button></div>
+  <div class="ptip">Click anything on the page to leave a note about it</div>
+  <div class="scr" id="pScr"><div class="frame" id="pFrame"></div></div>
+</section>
+
+<div id="spacer"></div>
+
+<script src="lib/lenis.min.js"></script>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { CSS3DRenderer, CSS3DObject } from './lib/CSS3DRenderer.js';
+{
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const EDIT = location.hash === '#edit';
+const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+const io = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const lerp = (a, b, t) => a + (b - a) * t;
+const lp = (A, B, t) => ({ x: lerp(A.x, B.x, t), y: lerp(A.y, B.y, t), z: lerp(A.z, B.z, t), ry: lerp(A.ry, B.ry, t), rx: lerp(A.rx || 0, B.rx || 0, t) });
+
+/* ---------- renderers ---------- */
+const FOV = 30;
+const camera = new THREE.PerspectiveCamera(FOV, innerWidth / innerHeight, 1, 12000);
+const css = new CSS3DRenderer(); $('#css3d').appendChild(css.domElement);
+const bgR = new THREE.WebGLRenderer({ canvas: $('#bg'), antialias: false }); bgR.setClearColor(0x0e0d0c, 1);
+const bgScene = new THREE.Scene();
+const glowU = { uC: { value: new THREE.Vector2(0, 0) }, uI: { value: .35 }, uCol: { value: new THREE.Color(0xe10600) } };
+const glow = new THREE.Mesh(new THREE.PlaneGeometry(9000, 6000), new THREE.ShaderMaterial({
+  uniforms: glowU, transparent: true, depthWrite: false,
+  vertexShader: `varying vec2 vP; void main(){ vP = position.xy; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
+  fragmentShader: `uniform vec2 uC; uniform float uI; uniform vec3 uCol; varying vec2 vP;
+    void main(){ float d = length((vP-uC)*vec2(1.,1.35))/2600.; float g = exp(-d*d*3.2)*uI;
+      float d2 = length(vP-uC+vec2(-900.,500.))/1700.; g += exp(-d2*d2*4.)*uI*.35; gl_FragColor = vec4(uCol*g, g*.9); }`
+}));
+glow.position.z = -3200; bgScene.add(glow);
+
+/* ---------- build windows ---------- */
+const ICONS = `<div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="9" cy="9" r="6"/><path d="m14 14 4 4"/></svg><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="10" cy="7" r="4"/><path d="M3 19c1-4 4-6 7-6s6 2 7 6"/></svg><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 6h12l-1 12H5zM7 6a3 3 0 0 1 6 0"/></svg></div>`;
+const PRODUCTS = { combo: ['Defy Detail Combo: All 4 Chemicals', '4 × 16 oz concentrates', '$69.99'], ceramic: ['Ceramic Quick Coat 10:1 (16 oz)', '16 oz · dilutes up to 10:1', '$22.00'], suds: ['Serious Suds Soap 10:1 (16 oz)', '16 oz · dilutes up to 10:1', '$16.00'], apc: ['All Purpose Cleaner 10:1 (16 oz)', '16 oz · dilutes up to 10:1', '$16.00'], wheel: ['Wheel Wizard 10:1 (16 oz)', '16 oz · dilutes up to 10:1', '$20.00'], slinger: ['Defy Detail Suds Slinger', 'Foam cannon', '$39.00'], clay: ['Decon Clay Sponge', 'Paint decontamination', '$12.00'] };
+const card = k => { const [n, s, p, ps] = PRODUCTS[k]; return `<div class="pc"><div class="im" style="background-image:url(img/p-${k}.webp)">${ps ? '<span class="ps">PRESALE</span>' : ''}</div><h6>${n}</h6><small>${s}</small><div class="pr">${p}</div><a class="add" href="#">Add to cart</a></div>`; };
+function mkWin(id) {
+  const el = $('#tpl-' + id).content.cloneNode(true).firstElementChild;
+  const ink = document.createElement('div'); ink.className = 'ink';
+  const W = { el, o: new CSS3DObject(el), ink, io: new CSS3DObject(ink), url: $('[data-url]', el), dim: $('.dim', el), pages: {}, cur: 'home', groups: {} };
+  $$('.site', el).forEach(s => W.pages[s.dataset.page] = { el: s, h: 900 });
+  return W;
+}
+const OG = mkWin('og'), NW = mkWin('nw');
+const cssScene = new THREE.Scene(); cssScene.add(OG.o, NW.o, OG.io, NW.io);
+$$('[data-hd]', OG.el).forEach(h => h.innerHTML = `<img src="img/logo-light.png" alt="Defy Detail Supplies"><nav>${[['ABOUT US', 'about'], ['SHOP', 'shop'], ['DETAILING SERVICES', 'services'], ['GIVEAWAY', 'give'], ['CONTACT US', 'contact']].map(([t, k]) => `<a href="#" class="${k === h.dataset.hd ? 'cur' : ''}">${t}</a>`).join('')}</nav>${ICONS}`);
+$$('[data-ft]', OG.el).forEach(f => f.innerHTML = `<div><h4>Quick links</h4>Search<br>About Us<br>Contact Us</div><div><h4>Subscribe to our emails</h4>Be the first to know about new collections and exclusive offers.</div>`);
+$$('[data-hd]', NW.el).forEach(h => h.innerHTML = `<img src="img/logo-light.png" alt="Defy Detail Supplies"><nav>${['Shop', 'Detailing Services', 'For Business', 'About Us', 'Contact'].map(t => `<a href="#" class="${t === h.dataset.hd ? 'cur' : ''}">${t}</a>`).join('')}</nav>${ICONS}`);
+$$('[data-ann]', NW.el).forEach(a => a.textContent = 'Detailing & fleet cleaning in the greater Chattanooga area · Call or text (423) 682-2628');
+$$('[data-ft]', NW.el).forEach(f => f.innerHTML = `<div><img src="img/logo-light.png" alt="" style="width:110px;margin-bottom:10px">Family owned. Blended, bottled, capped, and labeled in Chattanooga, Tennessee.</div><div><h4>Shop</h4>All products<br>The Combo<br>Suds Slinger</div><div><h4>Company</h4>About us<br>Detailing services<br>For business<br>Contact</div><div><h4>Stay in the loop</h4>New products and restocks.<br>Instagram · Facebook · X</div><div class="cp"><span>© 2026, Defy Detail Supplies · Powered by Shopify · Privacy policy</span><span>AMEX · Apple Pay · Discover · G Pay · Mastercard · PayPal · Shop Pay · Visa</span></div>`);
+$$('[data-grid]').forEach(() => 0);
+for (const W of [OG, NW]) { $$('[data-grid]', W.el).forEach(g => g.innerHTML = Object.keys(PRODUCTS).map(card).join('')); W.el.addEventListener('click', e => { if (e.target.closest('a')) e.preventDefault(); }); }
+$$('[data-cards]', NW.el).forEach(g => g.innerHTML = g.dataset.cards.split(',').map(card).join(''));
+const URLS = { og: { home: 'defydetail.store', about: 'defydetail.store/pages/about-us', shop: 'defydetail.store/collections/all', services: 'defydetail.store/pages/detailing-services', give: 'giveaway.ninja/enter/defydetail-xbox-giveaway', contact: 'defydetail.store/pages/contact', product: 'defydetail.store/products/serious-suds' },
+  nw: { home: 'defydetail.store', about: 'defydetail.store/pages/about-us', shop: 'defydetail.store/collections/all', services: 'defydetail.store/pages/detailing-services', contact: 'defydetail.store/pages/contact', product: 'defydetail.store/products/serious-suds' } };
+
+/* ---------- notes, drawn on top of the window ---------- */
+// ph: chapter it shows in. win: 'og' (today) or 'nw' (fix). sel/ax/ay: target on the page. dx/dy: note offset from target (page px).
+const NOTES = [
+  { id: 'h1', ph: 'home', win: 'og', pg: 'home', sel: '#h-hero', ax: .66, ay: .5, dx: -820, dy: -180, t: "Big energy! But what do you actually sell?", r: -2, na: 1 },
+  { id: 'h3', ph: 'home', win: 'og', pg: 'home', sel: '#h-typo', ax: .5, ay: 1, dx: 260, dy: 130, t: "typo!", r: 3, w: 110 , hl: '#h-typo' },
+  { id: 'h6', ph: 'home', win: 'og', pg: 'home', sel: '#h-ser', ax: 0, ay: .5, dx: -520, dy: -60, t: "Brand voice. Love this, more of this!", r: -2 },
+  { id: 'f1', ph: 'homeFix', win: 'nw', pg: 'home', sel: '#n-hero', ax: .42, ay: .3, dx: 330, dy: -40, t: "Shows what you sell right away.", r: -2, fix: 1, na: 1 },
+  { id: 'f3', ph: 'homeFix', win: 'nw', pg: 'home', sel: '#n-grid', ax: 0, ay: .3, dx: -500, dy: -40, t: "Products, right away.", r: -2, fix: 1 },
+  { id: 'f5', ph: 'homeFix', win: 'nw', pg: 'home', sel: '#n-duo', ax: 1, ay: .2, dx: 290, dy: 40, t: "Services and business each get a front door.", r: -2, fix: 1 },
+  { id: 'a1', ph: 'about', win: 'og', pg: 'about', sel: '#a-rte', ax: 1, ay: .03, dx: 300, dy: 30, t: "Wall of text. No one's reading all of this.", r: 2 },
+  { id: 'a3', ph: 'about', win: 'og', pg: 'about', sel: '#a-usa', ax: 1, ay: .5, dx: 300, dy: -80, t: "Made in Chattanooga deserves its own moment, not the last line.", r: 2 },
+  { id: 'b1', ph: 'aboutFix', win: 'nw', pg: 'about', sel: '#na-proof', ax: .1, ay: .5, dx: -560, dy: -80, t: "Made in the USA, front and center.", r: -2, fix: 1 },
+  { id: 'b2', ph: 'aboutFix', win: 'nw', pg: 'about', sel: '#na-story', ax: .9, ay: .4, dx: 300, dy: -20, t: "Your story in two short paragraphs.", r: 2, fix: 1 },
+  { id: 's1', ph: 'shop', win: 'og', pg: 'shop', sel: '.pc:nth-child(3) .im', ax: 1, ay: .4, dx: 300, dy: -40, t: "These product photos are great!", r: 2 },
+  { id: 's2', ph: 'shop', win: 'og', pg: 'shop', sel: '.pc:nth-child(4) .add', ax: 0, ay: .5, dx: -560, dy: 20, t: "Price and add to cart, right there.", r: -2 },
+  { id: 'p1', ph: 'shop', win: 'og', pg: 'product', sel: '#p-desc', ax: .1, ay: .06, dx: -560, dy: -20, t: "So much text. Most people stop after the first line.", r: -2 },
+  { id: 'p2', ph: 'shop', win: 'og', pg: 'product', sel: '#p-conc', ax: 1, ay: .5, dx: 140, dy: 90, t: "Concentrated? About us says ready-to-use. Which is it?", r: 2, hl: '#p-conc' },
+  { id: 't1', ph: 'shopFix', win: 'nw', pg: 'product', sel: '#np-sum', ax: 1, ay: .5, dx: 120, dy: -150, t: "One-line summary up top.", r: 2, fix: 1 },
+  { id: 't2', ph: 'shopFix', win: 'nw', pg: 'product', sel: '#np-ov', ax: 0, ay: .4, dx: -700, dy: 40, t: "Key features, not paragraphs.", r: -2, fix: 1 },
+  { id: 't3', ph: 'shopFix', win: 'nw', pg: 'product', sel: '#np-dil', ax: 1, ay: .5, dx: 140, dy: 40, t: "Dilution gets its own spot. No more guessing.", r: 2, fix: 1 },
+  { id: 'v1', ph: 'services', win: 'og', pg: 'services', sel: '#v-1', ax: 1, ay: .3, dx: 260, dy: -40, t: "This whole flyer is one image.", r: 2 },
+  { id: 'v2', ph: 'services', win: 'og', pg: 'services', sel: '#v-2', ax: 1, ay: .1, dx: 330, dy: 60, t: "These prices are in a photo, so Google and AI likely won't pick them up.", r: -2 },
+  { id: 'w1', ph: 'servicesFix', win: 'nw', pg: 'services', sel: '#nv-pk', ax: 0, ay: .2, dx: -540, dy: -40, t: "Real text now. Google and AI can read it.", r: -2, fix: 1 },
+  { id: 'w2', ph: 'servicesFix', win: 'nw', pg: 'services', sel: '#nv-price', ax: 1, ay: .5, dx: 300, dy: -30, t: "Prices in a simple table.", r: 2, fix: 1 },
+  { id: 'w3', ph: 'servicesFix', win: 'nw', pg: 'services', sel: '#nv-call', ax: .8, ay: .5, dx: 420, dy: -60, t: "Big, clear call to action.", r: -2, fix: 1 },
+  { id: 'g1', ph: 'give', win: 'og', pg: 'give', sel: '#g-ended', ax: 1, ay: .5, dx: 420, dy: -80, t: "Ended. Let's delete this link.", r: -2 },
+  { id: 'c1', ph: 'contact', win: 'og', pg: 'contact', sel: '#c-form', ax: 1, ay: .35, dx: 280, dy: -60, t: "Simple and clear. This works.", r: -2 },
+  { id: 'd1', ph: 'contactFix', win: 'nw', pg: 'contact', sel: '#nc-info dl', ax: 1, ay: .6, dx: 160, dy: 120, t: "Phone, location, and the right door for bookings or business.", r: 2, fix: 1 }
+];
+let saved = {}; try { saved = JSON.parse(localStorage.getItem('defy-notes2') || '{}'); } catch (e) { }
+const SVGNS = 'http://www.w3.org/2000/svg';
+function relPos(el, site) { let x = 0, y = 0, n = el; while (n && n !== site) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return [x, y]; }
+for (const N of NOTES) {
+  const W = N.win === 'og' ? OG : NW, gk = N.ph + '|' + N.pg; let G = W.groups[gk];
+  if (!G) { const el = document.createElement('div'); el.className = 'grp'; const svg = document.createElementNS(SVGNS, 'svg'); el.appendChild(svg); W.ink.appendChild(el); G = W.groups[gk] = { el, svg, notes: [], pg: N.pg }; }
+  const b = document.createElement('div'); b.className = 'nb' + (N.gray ? ' gray' : '') + (N.fix ? ' fixn' : ''); b.style.setProperty('--r', (N.r || 0) + 'deg');
+  b.textContent = saved[N.id]?.t || N.t; if (N.w) b.style.width = `calc(${N.w}px*var(--inv))`; G.el.appendChild(b);
+  const g = document.createElementNS(SVGNS, 'g'); G.svg.appendChild(g);
+  const p1 = document.createElementNS(SVGNS, 'path'), p2 = document.createElementNS(SVGNS, 'path');
+  for (const p of [p1, p2]) { p.setAttribute('pathLength', '1'); p.style.stroke = N.fix ? '#3fa864' : '#e8590c'; g.appendChild(p); }
+  const tip = document.createElement('div'); tip.className = 'tip'; tip.title = 'Drag to move where the arrow points'; G.el.appendChild(tip);
+  const o = { N, W, G, b, g, p1, p2, tip, hl: N.hl ? $(N.hl, W.pages[N.pg].el) : null, off: saved[N.id]?.o || [N.dx, N.dy], toff: saved[N.id]?.to || [0, 0] };
+  G.notes.push(o); bindNote(o);
+}
+function catmull(pts) {
+  let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for (let i = 0; i < pts.length - 1; i++) { const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+    d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)} ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d;
+}
+function placeNote(o) {
+  const site = o.W.pages[o.G.pg].el, el = $(o.N.sel, site); if (!el) return;
+  const [ex, ey] = relPos(el, site); const bx0 = ex + el.offsetWidth * o.N.ax, by0 = ey + el.offsetHeight * o.N.ay, tx = bx0 + o.toff[0], ty = by0 + o.toff[1]; o.tx = tx; o.ty = by0;
+  o.tip.style.left = tx + 'px'; o.tip.style.top = ty + 'px';
+  const bw = o.b.offsetWidth || 400, bh = o.b.offsetHeight || 120;
+  o.bx0 = bx0; o.by0 = by0; const custom = o.custom || !!saved[o.N.id]?.o; let bx = bx0 + o.off[0], by = by0 + o.off[1];
+  if (!custom) { bx = desk ? clamp(bx, -bw * .3, 1440 - bw * .78) : clamp(bx, 20, 1420 - bw); by = clamp(by, by0 - 240, by0 + 200); }
+  o.b.style.left = bx + 'px'; o.b.style.top = by + 'px'; o.by = by; o.bh = bh;
+  o.p1.setAttribute('d', ''); o.p2.setAttribute('d', ''); o.tip.style.display = 'none'; return; // arrows removed
+  if (o.N.na) return;
+  const cx = bx + bw / 2, cy = by + bh / 2, dx = tx - cx, dy = ty - cy;
+  const s = Math.min(dx === 0 ? 1e9 : (bw / 2) / Math.abs(dx), dy === 0 ? 1e9 : (bh / 2) / Math.abs(dy));
+  const inv = o.W.inv || 2, gap = 12 * inv, a = [cx + dx * s, cy + dy * s];
+  const L = Math.hypot(tx - a[0], ty - a[1]); if (L < gap * 3) { o.p1.setAttribute('d', ''); o.p2.setAttribute('d', ''); return; }
+  const ux = (tx - a[0]) / L, uy = (ty - a[1]) / L, nx = -uy, ny = ux, side = (o.N.r || 1) > 0 ? 1 : -1;
+  const a0 = [a[0] + ux * gap * .5, a[1] + uy * gap * .5], e = [tx - ux * gap, ty - uy * gap];
+  const r = Math.min(17 * inv, L * .16), m = [lerp(a0[0], e[0], .48), lerp(a0[1], e[1], .48)], c = [m[0] + nx * r * side, m[1] + ny * r * side];
+  // a soft, rounded loop: in along a gentle curve, once around, out to the target
+  const pts = [a0, [lerp(a0[0], m[0], .5) - nx * r * .35 * side, lerp(a0[1], m[1], .5) - ny * r * .35 * side], m,
+    [c[0] + ux * r * 1.05, c[1] + uy * r * 1.05], [c[0] + nx * r * side * 1.1, c[1] + ny * r * side * 1.1], [c[0] - ux * r, c[1] - uy * r],
+    [m[0] + ux * r * .55 - nx * r * .15 * side, m[1] + uy * r * .55 - ny * r * .15 * side], [lerp(m[0], e[0], .6) + nx * r * .25 * side, lerp(m[1], e[1], .6) + ny * r * .25 * side], e];
+  o.p1.setAttribute('d', catmull(pts));
+  const ah = 13 * inv, ang = Math.atan2(e[1] - pts[7][1], e[0] - pts[7][0]);
+  const h1 = [e[0] - Math.cos(ang - .45) * ah, e[1] - Math.sin(ang - .45) * ah], h2 = [e[0] - Math.cos(ang + .55) * ah * .9, e[1] - Math.sin(ang + .55) * ah * .9];
+  o.p2.setAttribute('d', `M${h1[0].toFixed(1)},${h1[1].toFixed(1)} Q${(e[0] - ux * 2).toFixed(1)},${(e[1] - uy * 2).toFixed(1)} ${e[0].toFixed(1)},${e[1].toFixed(1)} Q${(e[0] - ux * 3).toFixed(1)},${(e[1] - uy * 3).toFixed(1)} ${h2[0].toFixed(1)},${h2[1].toFixed(1)}`);
+}
+function layoutAll() {
+  for (const W of [OG, NW]) {
+    for (const P of Object.values(W.pages)) P.h = P.el.offsetHeight || P.h;
+    for (const G of Object.values(W.groups)) { G.svg.setAttribute('width', 1440); G.svg.setAttribute('height', W.pages[G.pg].h); G.notes.forEach(placeNote); }
+  }
+}
+let dragging = false;
+const persist = () => { try { localStorage.setItem('defy-notes2', JSON.stringify(saved)); } catch (e) { } };
+function bindNote(o) {
+  o.tip.addEventListener('pointerdown', e => {
+    e.preventDefault(); e.stopPropagation(); dragging = true; lenis.stop(); o.tip.setPointerCapture(e.pointerId);
+    const sx = e.clientX, sy = e.clientY, t0 = [...o.toff], k = o.W.inv * (o.W.k || 1);
+    const mv = ev => { o.toff = [t0[0] + (ev.clientX - sx) * k, t0[1] + (ev.clientY - sy) * k]; placeNote(o); };
+    const up = () => { o.tip.removeEventListener('pointermove', mv); o.tip.removeEventListener('pointerup', up); o.tip.removeEventListener('pointercancel', up); dragging = false; lenis.start(); saved[o.N.id] = { ...(saved[o.N.id] || {}), to: o.toff.map(Math.round) }; persist(); };
+    o.tip.addEventListener('pointermove', mv); o.tip.addEventListener('pointerup', up); o.tip.addEventListener('pointercancel', up);
+  });
+  o.b.addEventListener('pointerdown', e => {
+    if (o.b.isContentEditable) return;
+    e.preventDefault(); e.stopPropagation(); dragging = true; lenis.stop(); o.b.setPointerCapture(e.pointerId); o.b.classList.add('drag');
+    o.off = [parseFloat(o.b.style.left) - o.bx0, parseFloat(o.b.style.top) - o.by0]; o.custom = true;
+    const sx = e.clientX, sy = e.clientY, s0 = [...o.off], k = o.W.inv * (o.W.k || 1);
+    const mv = ev => { o.off = [s0[0] + (ev.clientX - sx) * k, s0[1] + (ev.clientY - sy) * k]; placeNote(o); };
+    const up = () => { o.b.removeEventListener('pointermove', mv); o.b.removeEventListener('pointerup', up); o.b.removeEventListener('pointercancel', up); o.b.classList.remove('drag'); dragging = false; lenis.start();
+      saved[o.N.id] = { ...(saved[o.N.id] || {}), o: o.off.map(Math.round) }; persist(); };
+    o.b.addEventListener('pointermove', mv); o.b.addEventListener('pointerup', up); o.b.addEventListener('pointercancel', up);
+  });
+  if (EDIT) {
+    o.b.addEventListener('dblclick', () => { o.b.contentEditable = 'true'; lenis.stop(); o.b.focus(); });
+    o.b.addEventListener('blur', () => { if (!o.b.isContentEditable) return; o.b.contentEditable = 'false'; lenis.start(); saved[o.N.id] = { ...(saved[o.N.id] || {}), t: o.b.textContent.trim() }; persist(); placeNote(o); });
+    o.b.addEventListener('keydown', ev => { if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); o.b.blur(); } });
+  }
+}
+if (EDIT) $('#edit').classList.add('on');
+$('#copyNotes').addEventListener('click', async () => {
+  const out = {}; for (const W of [OG, NW]) for (const G of Object.values(W.groups)) for (const o of G.notes) out[o.N.id] = { text: o.b.textContent.trim(), note: o.off.map(Math.round), arrow: o.toff.map(Math.round) };
+  try { await navigator.clipboard.writeText(JSON.stringify(out, null, 1)); $('#copyNotes').textContent = 'Copied!'; } catch (e) { $('#copyNotes').textContent = 'Copy blocked'; }
+  setTimeout(() => $('#copyNotes').textContent = 'Copy notes', 1600);
+});
+$('#resetNotes').addEventListener('click', () => { saved = {}; persist(); for (const W of [OG, NW]) for (const G of Object.values(W.groups)) for (const o of G.notes) { o.off = [o.N.dx, o.N.dy]; o.toff = [0, 0]; o.b.textContent = o.N.t; } layoutAll(); });
+
+/* ---------- summary sheet ---------- */
+const RT = { Major: ['#e8590c', 0], Minor: ['#f6c3a3', 1], 'Quick fix': ['#b9b5ad', 2], Brand: ['#6d6a65', 3] };
+const WHEN = { Now: 0, 'Quick win': 1, Next: 2, 'Nice to have': 3 };
+const LOC = { Homepage: 0, 'About us': 1, 'Product pages': 2, 'Detailing services': 3, 'Site header': 4, Contact: 5 };
+const ISSUES = [
+  ["Hero doesn't say what you sell", 'Homepage', 'Major', 'Now'],
+  ["Products don't show up until the Shop page", 'Homepage', 'Major', 'Now'],
+  ['Typo: "infiltrated is"', 'Homepage', 'Quick fix', 'Quick win'],
+  ['Services and business have no front door', 'Homepage', 'Minor', 'Next'],
+  ['Nothing shows the products in action', 'Homepage', 'Brand', 'Nice to have'],
+  ['A 650-word wall of text', 'About us', 'Major', 'Next'],
+  ['Long blocks of text on every product', 'Product pages', 'Minor', 'Next'],
+  ['Unclear if products are concentrates or ready to use', 'Product pages', 'Minor', 'Quick win'],
+  ['Whole page is images, so search and AI miss it', 'Detailing services', 'Major', 'Now'],
+  ['Prices are hard to read on a phone', 'Detailing services', 'Minor', 'Now'],
+  ['Giveaway link goes to an ended giveaway', 'Site header', 'Quick fix', 'Quick win'],
+  ["Doesn't point to booking or business inquiries", 'Contact', 'Minor', 'Nice to have']
+];
+const body = $('#sumBody'); body.style.height = ISSUES.length * 44 + 'px';
+const ROWS = ISSUES.map(([p, l, r, w]) => { const d = document.createElement('div'); d.className = 'row';
+  d.innerHTML = `<div class="n"></div><div></div><div></div><div class="rt"><i style="background:${RT[r][0]}"></i><span></span></div><div class="wh"></div>`;
+  d.children[1].textContent = p; d.children[2].textContent = l; d.children[3].lastChild.textContent = r; d.children[4].textContent = w; body.appendChild(d); return d; });
+$('#sumCounts').innerHTML = Object.entries(RT).map(([k, [c]]) => `<span><i style="background:${c}"></i>${ISSUES.filter(i => i[2] === k).length} ${k}</span>`).join('');
+const TITLES = [`${ISSUES.length} things to fix across your site.`, 'Here\'s what matters most.', 'Here\'s the order I\'d tackle them.'];
+let sumState = -1;
+function sumSort(si) {
+  const key = [i => LOC[ISSUES[i][1]] * 10 + RT[ISSUES[i][2]][1], i => RT[ISSUES[i][2]][1] * 10 + LOC[ISSUES[i][1]], i => WHEN[ISSUES[i][3]] * 10 + RT[ISSUES[i][2]][1]][si];
+  const order = ISSUES.map((_, i) => i).sort((a, b) => key(a) - key(b) || a - b);
+  order.forEach((i, r) => { ROWS[i].style.transform = `translateY(${r * 44}px)`; ROWS[i].style.transitionDelay = (r * 22) + 'ms'; ROWS[i].children[0].textContent = r + 1; });
+  $$('#sum [data-k]').forEach(el => el.classList.toggle('on', +el.dataset.k === si));
+  $('#sumTitle').textContent = TITLES[si];
+}
+function sumFit() { const need = 84 + 70 + 34 + 44 * (ISSUES.length + 1) + 60, k = Math.min(1, (vh - 10) / need, (vw - 32) / 1080); $('#sumWrap').style.transform = `translateX(-50%) scale(${k})`; }
+
+/* ---------- scroll script ---------- */
+const PAGES = ['home', 'about', 'shop', 'services', 'give', 'contact'];
+const NWPG = { home: 'home', about: 'about', shop: 'product', services: 'services', give: 'home', contact: 'contact' };
+const SEG = [['cover', 100], ['howto', 90], ['aIn', 50],
+  ['home', 380], ['homeFix', 420], ['about', 230], ['aboutFix', 260], ['shop', 260], ['shopFix', 230],
+  ['services', 260], ['servicesFix', 380], ['give', 120], ['contact', 100], ['contactFix', 130],
+  ['summary', 300], ['outro', 50], ['cta', 110]];
+let S = {}, total = 0, vw = innerWidth, vh = innerHeight, D = 1000, L = {}, desk = true, sc = .5;
+function build() {
+  vw = innerWidth; vh = innerHeight; desk = vw >= 900;
+  let acc = 0; S = {}; for (const [k, v] of SEG) { const len = v * vh / 100; S[k] = { a: acc, l: len }; acc += len; }
+  total = acc; $('#spacer').style.height = (total + vh) + 'px';
+  D = (vh / 2) / Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+  camera.aspect = vw / vh; camera.updateProjectionMatrix();
+  bgR.setPixelRatio(1); bgR.setSize(vw, vh, false); css.setSize(vw, vh);
+  if (desk) {
+    const top = 64, wt = Math.min(vw * .5, 1020); sc = Math.min(wt / 1440, (vh - top - 40) / 944);
+    const ww = 1440 * sc, left = vw * .09;
+    L = { x: -vw / 2 + left + ww / 2, y: -top / 2 + 6, z: 0, ry: .1, rx: 0 };
+    const pl = left + ww + vw * .06; document.documentElement.style.setProperty('--pl', pl + 'px');
+    document.documentElement.style.setProperty('--pw', Math.min(440, vw - pl - vw * .04) + 'px');
+  } else { sc = Math.min(vw * .8 / 1440, vh * .42 / 944); L = { x: 0, y: vh / 2 - 74 - 944 * sc / 2, z: 0, ry: 0, rx: 0 }; }
+  for (const W of [OG, NW]) { W.inv = 1 / sc; for (const ob of [W.o, W.io]) ob.scale.setScalar(sc); W.ink.style.setProperty('--inv', W.inv.toFixed(3)); W.ink.style.setProperty('--nw', desk ? 220 : 120); W.ink.style.setProperty('--nf', desk ? 23 : 14); }
+  layoutAll(); sumFit();
+}
+const P = {}; $$('.pn').forEach(p => P[p.dataset.b] = p);
+function beats() {
+  const at = (k, f) => S[k].a + S[k].l * f, B = [['howto', at('howto', .15), at('aIn', .3)]];
+  PAGES.forEach((k, i) => { const end = S[k + 'Fix'] ? at(k + 'Fix', 0) : (i < PAGES.length - 1 ? at(PAGES[i + 1], 0) : at('summary', 0));
+    if (k === 'shop') B.push(['shop', at('shop', .06), at('shop', .44)], ['shopP', at('shop', .44), end]); else B.push([k, at(k, .06), end]);
+    if (S[k + 'Fix']) B.push([k + 'Fix', at(k + 'Fix', .44), at(k + 'Fix', 1)]); });
+  B.push(['cta', at('outro', .5), total + 1]); return B;
+}
+const lenis = new Lenis({ lerp: RM ? 1 : .07, wheelMultiplier: .7, touchMultiplier: .8, smoothWheel: !RM });
+function go(k, dur = 2.2) { const y = k === 'cover' ? 0 : k === 'home' ? S.home.a + 2 : k === 'summary' ? S.summary.a + S.summary.l * .1 : k === 'cta' ? S.cta.a + S.cta.l * .5 : S[k].a + S[k].l * .06; lenis.scrollTo(y, { duration: RM ? 0 : dur, easing: io }); }
+$('#toTop').addEventListener('click', () => go('cover', 3.2));
+$('#enter').addEventListener('click', () => lenis.scrollTo(S.howto.a + S.howto.l * .55, { duration: RM ? 0 : 1.8, easing: io }));
+$$('#tabs button').forEach(b => b.addEventListener('click', () => b.dataset.proto ? openProto() : go(b.dataset.go)));
+let cmpForce = false;
+$('#cmpBtn').addEventListener('click', () => { cmpForce = !cmpForce; $('#cmpBtn').setAttribute('aria-pressed', cmpForce); $('#cmpBtn span').textContent = cmpForce ? 'Back to the fix' : 'Compare side by side'; });
+
+let mx = 0, my = 0, tmx = 0, tmy = 0;
+if (!RM) addEventListener('pointermove', e => { if (!dragging) { tmx = e.clientX / vw - .5; tmy = e.clientY / vh - .5; } }, { passive: true });
+
+let s0 = 0, lastBeat = '', B = [], reel = null;
+const pr = k => clamp((s0 - S[k].a) / S[k].l);
+const tabBtns = $$('#tabs button'), nrm = new THREE.Vector3();
+function apply(W, p, op, k = 1) {
+  W.k = 1 / k; W.o.position.set(p.x, p.y, p.z); W.o.rotation.set(p.rx, p.ry, 0);
+  nrm.set(0, 0, 1).applyEuler(W.o.rotation).multiplyScalar(4); W.io.position.copy(W.o.position).add(nrm); W.io.rotation.copy(W.o.rotation);
+  if (op !== W._op) { W._op = op; W.el.style.opacity = op; W.ink.style.opacity = op; const v = op < .01 ? 'hidden' : 'visible'; W.el.style.visibility = v; W.ink.style.visibility = v; }
+}
+function showPage(W, pg, key) {
+  if (W.cur !== pg) { W.pages[W.cur].el.classList.remove('cur'); W.pages[pg].el.classList.add('cur'); W.cur = pg; }
+  const u = URLS[key][pg]; if (W._u !== u) { W._u = u; W.url.innerHTML = key === 'nw' ? `${u} · <b>the fix</b>` : u; W.url.style.color = pg === 'give' ? '#ffb27a' : ''; }
+}
+function setScroll(W, y) { y = Math.round(y * 10) / 10; const P = W.pages[W.cur]; if (y !== P._y) { P._y = y; P.el.style.transform = `translate3d(0,${-y}px,0)`; } W.y = y; }
+function inkTick(W, ph, active) {
+  for (const [k, G] of Object.entries(W.groups)) {
+    const cur = k === ph + '|' + W.cur; G.el.classList.toggle('cur', cur);
+    if (cur) G.el.style.transform = `translate3d(0,${-W.y}px,0)`;
+    for (const o of G.notes) { const on = cur && active && o.ty > W.y + 20 && o.ty < W.y + 900 * .82; if (on !== o._on) { o._on = on; o.b.classList.toggle('on', on); o.tip.classList.toggle('on', on); o.g.classList.toggle('on', on); o.hl?.classList.toggle('on', on); } }
+  }
+}
+
+const clock = new THREE.Clock();
+function frame(t) {
+  lenis.raf(t); s0 = lenis.animatedScroll ?? scrollY;
+  if (proto.classList.contains('on')) { requestAnimationFrame(frame); return; }
+  const pC = pr('cover'), pH = pr('howto'), pI = pr('aIn'), pO = pr('outro');
+  const cv = io(pC); $('#cover').style.transform = `translate3d(0,${-cv * 104}%,0) rotate(${-cv * 2}deg)`; $('#cover').style.visibility = pC >= 1 ? 'hidden' : 'visible';
+
+  // current page + phase
+  let page = 'home', fix = false; for (const k of PAGES) { if (s0 >= S[k].a) { page = k; fix = !!S[k + 'Fix'] && s0 >= S[k + 'Fix'].a; } }
+  const q = pr(page), f = S[page + 'Fix'] ? pr(page + 'Fix') : 0, atEnd = s0 >= S.summary.a;
+  const ogPg = page === 'shop' && !fix && q > .42 ? 'product' : page === 'shop' && fix ? 'product' : page;
+  showPage(OG, ogPg, 'og'); showPage(NW, NWPG[page], 'nw');
+
+  // split-screen geometry
+  const kf = desk ? (vw * .43) / (1440 * sc) : (vw * .47) / (1440 * sc), zc = D * (1 - 1 / kf);
+  const cxs = desk ? vw * .235 : vw * .245, cys = desk ? -10 : vh * .1;
+  const CL = { x: -cxs / kf, y: cys / kf, z: zc, ry: desk ? .05 : 0, rx: 0 }, CR = { ...CL, x: -CL.x, ry: -CL.ry };
+  const OFFL = { x: -vw * 1.4, y: L.y, z: -2200, ry: .9, rx: 0 }, OFFR = { x: vw * 1.5, y: L.y, z: -2400, ry: -1, rx: 0 };
+  const A = { x: 0, y: -vh * .12, z: -3600, ry: -.6, rx: .22 };
+  const Bp = desk ? { x: vw * .3, y: -vh * .02, z: -1300, ry: -.42, rx: .06 } : { x: 0, y: -vh * .2, z: -2200, ry: -.22, rx: .1 };
+
+  let og, nw, ogOp = 1, nwOp = 0, split = 0, ogK = 1, nwK = 1;
+  if (!fix) {
+    // problem phase: today's page, scrolled with the reader
+    if (page === 'home') { og = lp(A, Bp, io(clamp(pC * .45 + pH * .55))); og = lp(og, L, io(pI)); }
+    else { const k = io(clamp(q / .1)); og = lp(OFFL, L, k); nw = lp(L, OFFR, k); nwOp = 1 - k; }
+    const flip = page === 'home' ? 0 : 0; og.ry += flip;
+    const qq = page === 'shop' ? (q < .42 ? clamp((q - .12) / .26) : clamp((q - .5) / .46)) : io(clamp((q - .2) / .75));
+    setScroll(OG, qq * Math.max(0, OG.pages[OG.cur].h - 900));
+    if (!nw) nw = OFFR;
+    setScroll(NW, NW.y || 0);
+  } else {
+    // fix phase: split side by side, then the fix takes over (or stays split when Compare is on)
+    const sIn = io(clamp(f / .12)), sOut = cmpForce ? 0 : io(clamp((f - .3) / .12));
+    split = sIn * (1 - sOut);
+    og = f < .3 || cmpForce ? lp(L, CL, sIn) : lp(CL, OFFL, sOut);
+    nw = f < .3 || cmpForce ? lp(OFFR, CR, sIn) : lp(CR, L, sOut);
+    ogOp = f < .3 || cmpForce ? 1 : 1 - sOut; nwOp = 1;
+    const sync = cmpForce ? clamp((f - .12) / .85) : 0, nf = cmpForce ? sync : clamp((f - .44) / .53);
+    setScroll(OG, sync * Math.max(0, OG.pages[OG.cur].h - 900));
+    setScroll(NW, nf * Math.max(0, NW.pages[NW.cur].h - 900));
+    ogK = lerp(1, kf, split); nwK = lerp(1, kf, split);
+  }
+  if (atEnd) { const e = io(clamp((s0 - S.summary.a) / (S.summary.l * .08))); og = lp(og, OFFL, e); nw = lp(nw, { x: 0, y: -vh * .95, z: -2600, ry: -.12, rx: .32 }, e); ogOp *= 1 - e; nwOp = 1; }
+  apply(OG, og, ogOp, ogK); apply(NW, nw, nwOp, nwK);
+  OG.dim.style.opacity = 0; NW.dim.style.opacity = atEnd ? .5 : 0;
+  inkTick(OG, page, !fix && (page !== 'home' || pI > .7) && q > .08 && !(page === 'shop' && q > .4 && q < .48));
+  inkTick(NW, page + 'Fix', fix && !atEnd && split < .05 && !cmpForce && f > .44);
+
+
+  // split labels + compare button
+  const lblOn = fix && split > .9 && !atEnd, half = (944 * sc * kf) / 2, ly = vh / 2 - cys - half - 30;
+  $('#clL').classList.toggle('on', lblOn); $('#clR').classList.toggle('on', lblOn);
+  $('#clL').style.left = (vw / 2 - cxs) + 'px'; $('#clR').style.left = (vw / 2 + cxs) + 'px'; $('#clL').style.top = $('#clR').style.top = Math.max(64, ly) + 'px';
+  const cmpVis = fix && !atEnd && f > .1 && f < .97; $('#cmpBtn').classList.toggle('on', cmpVis); if (!cmpVis && cmpForce && !fix) { cmpForce = false; $('#cmpBtn span').textContent = 'Compare side by side'; $('#cmpBtn').setAttribute('aria-pressed', false); }
+
+  // summary
+  const pS = pr('summary'), sumOn = s0 >= S.summary.a + S.summary.l * .06 && s0 < S.summary.a + S.summary.l * .97;
+  $('#sum').classList.toggle('on', sumOn);
+  const si = pS < .38 ? 0 : pS < .7 ? 1 : 2; if (si !== sumState) { sumState = si; sumSort(si); }
+
+  // panels + tabs
+  const bk = cmpForce ? '' : (B.find(([, a, b]) => s0 >= a && s0 < b) || [''])[0];
+  if (bk !== lastBeat) { P[lastBeat]?.classList.remove('on'); P[bk]?.classList.add('on'); lastBeat = bk; }
+  $('#tabs').classList.toggle('on', pC > .9);
+  const ch = [[0, S.aIn.a], ...PAGES.map((k, i) => [S[k].a, i < PAGES.length - 1 ? S[PAGES[i + 1]].a : S.summary.a]), [S.summary.a, S.outro.a], [S.outro.a, total + 1], [-2, -1]];
+  let px = 0; ch.forEach(([a, b], i) => { const fr = clamp((s0 - a) / (b - a)), on = s0 >= a && s0 < b; tabBtns[i].classList.toggle('cur', on); if (on) px = tabBtns[i].offsetLeft + fr * tabBtns[i].offsetWidth; if (on && !tabBtns[i]._was && !desk) tabBtns[i].scrollIntoView({ inline: 'center', block: 'nearest' }); tabBtns[i]._was = on; });
+  if (s0 >= total) px = tabBtns[tabBtns.length - 2].offsetLeft + tabBtns[tabBtns.length - 2].offsetWidth; $('#tabProg').style.width = px + 'px';
+
+  // light + camera
+  const flare = fix ? Math.sin(clamp(f / .3) * Math.PI) : 0;
+  glowU.uI.value = .16 + .22 * clamp(pC * 2) + .55 * flare;
+  const tg = fix && f > .3 ? nw : og; glowU.uC.value.set(lerp(glowU.uC.value.x, (split > .5 ? 0 : tg.x) * 1.6, .05), lerp(glowU.uC.value.y, tg.y, .05));
+  mx = lerp(mx, tmx, .05); my = lerp(my, tmy, .05);
+  camera.position.set(mx * 40, -my * 24, D); camera.lookAt(mx * 10, -my * 6, 0);
+  bgR.render(bgScene, camera); css.render(cssScene, camera);
+  requestAnimationFrame(frame);
+}
+/* ---------- prototype ---------- */
+const proto = $('#proto'), pFrame = $('#pFrame'), pScr = $('#pScr');
+const pv = $('#tpl-nw').content.cloneNode(true).querySelector('.vp');
+[...pv.querySelectorAll('.site')].forEach(sv => pFrame.appendChild(sv));
+$$('[data-hd]', pFrame).forEach(h => h.innerHTML = `<a href="#" data-to="home"><img src="img/logo-light.png" alt="Defy Detail Supplies home"></a><nav>${['Shop', 'Detailing Services', 'For Business', 'About Us', 'Contact'].map(t => `<a href="#" class="${t === h.dataset.hd ? 'cur' : ''}">${t}</a>`).join('')}</nav>${ICONS}`);
+$$('[data-ann]', pFrame).forEach(a => a.textContent = 'Detailing & fleet cleaning in the greater Chattanooga area · Call or text (423) 682-2628');
+$$('[data-ft]', pFrame).forEach(f => f.innerHTML = NW.el.querySelector('[data-ft]').innerHTML);
+$$('[data-grid]', pFrame).forEach(g => g.innerHTML = Object.keys(PRODUCTS).map(card).join(''));
+$$('[data-cards]', pFrame).forEach(g => g.innerHTML = g.dataset.cards.split(',').map(card).join(''));
+const PSITES = {}; $$('.site', pFrame).forEach(sv => PSITES[sv.dataset.page] = sv);
+const ROUTE = { 'shop': 'shop', 'shop products': 'shop', 'view all products': 'shop', 'shop the combo': 'shop', 'detailing services': 'services', 'book a detail': 'services', 'see packages': 'services', 'see pricing': 'services', 'schedule a detail': 'services', 'for business': 'about', 'about us': 'about', 'our story': 'about', 'fleet programs': 'services', 'wholesale & private label': 'contact', 'contact': 'contact', 'work with us': 'contact', 'try the full combo': 'product' };
+let pPage = 'home', noting = false, reel2 = null, pNotes = []; try { pNotes = JSON.parse(localStorage.getItem('defy-proto-notes') || '[]'); } catch (e) { }
+function pShow(k) { PSITES[pPage].classList.remove('cur'); PSITES[k].classList.add('cur'); pPage = k; pScr.scrollTop = 0; drawPins(); }
+function pFit() { const k = Math.min(1, pScr.clientWidth / 1440); pFrame.style.transform = `scale(${k})`; pFrame.style.height = (PSITES[pPage].offsetHeight * k) + 'px'; }
+function openProto() { proto.classList.add('on'); proto.setAttribute('aria-hidden', 'false'); lenis.stop(); pFit(); drawPins(); $('#pClose').focus(); }
+function closeProto() { proto.classList.remove('on'); proto.setAttribute('aria-hidden', 'true'); lenis.start(); setNoting(false); }
+for (const ev of ['wheel', 'touchstart', 'touchmove']) proto.addEventListener(ev, e => e.stopPropagation(), { passive: true });
+$('#tryBtn').addEventListener('click', openProto); $('#pClose').addEventListener('click', closeProto);
+addEventListener('keydown', e => { if (e.key === 'Escape' && proto.classList.contains('on')) { if ($('.pform', pFrame)) $('.pform', pFrame).remove(); else closeProto(); } });
+addEventListener('resize', () => proto.classList.contains('on') && pFit());
+let comments = null; if (window.claude?.use) window.claude.use('comments').then(c => comments = c).catch(() => { });
+function setNoting(on) { noting = on; proto.classList.toggle('noting', on); $('#pNote').classList.toggle('on', on); $('#pNote').lastChild.textContent = on ? 'Done' : 'Leave a note'; }
+$('#pNote').addEventListener('click', () => setNoting(!noting));
+function drawPins() {
+  $$('.pin', pFrame).forEach(p => p.remove());
+  pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.style.left = n.x + 'px'; p.style.top = n.y + 'px'; p.title = n.text; p.innerHTML = '<span></span>'; p.firstChild.textContent = i + 1; PSITES[pPage].appendChild(p); });
+  $('#pCopy').hidden = !pNotes.length; $('#pCopy').textContent = `Copy my notes (${pNotes.length})`; pFit();
+}
+$('#pCopy').addEventListener('click', async () => { const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
+  try { await navigator.clipboard.writeText('Notes on the new Defy Detail site\n' + txt); $('#pCopy').textContent = 'Copied. Paste it in a text to Emma'; } catch (e) { $('#pCopy').textContent = 'Copy blocked'; } setTimeout(drawPins, 2200); });
+function localNote(site, x, y) {
+  $('.pform', pFrame)?.remove(); const f = document.createElement('div'); f.className = 'pform'; f.style.left = Math.min(x, 1100) + 'px'; f.style.top = y + 'px';
+  f.innerHTML = '<textarea placeholder="What do you think of this part?" aria-label="Your note"></textarea><div class="r"><button type="button" data-k="Like">Like it</button><button type="button" data-k="Change">Change it</button><button type="button" data-k="Question">Question</button></div><button type="button" class="go">Save note</button><button type="button" class="go" style="background:#fff;color:#555;border-color:#ccc;float:none">Cancel</button>';
+  let kind = ''; f.querySelectorAll('.r button').forEach(b => b.onclick = () => { kind = b.dataset.k; f.querySelectorAll('.r button').forEach(x => x.classList.toggle('on', x === b)); });
+  const [save, cancel] = f.querySelectorAll('.go'); cancel.onclick = () => f.remove();
+  save.onclick = () => { const text = f.querySelector('textarea').value.trim(); if (!text) return; pNotes.push({ page: pPage, x, y, text, kind }); try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } f.remove(); drawPins(); };
+  site.appendChild(f); f.querySelector('textarea').focus();
+}
+pFrame.addEventListener('click', async e => {
+  if (e.target.closest('.pform')) return;
+  const site = PSITES[pPage];
+  if (noting) {
+    e.preventDefault(); e.stopPropagation();
+    const target = e.target.closest('section,article,header,footer,.hero,.proof,.ban,.pc,.acc,.np,.ct,h1,h3,a') || e.target;
+    if (comments) { try { const r = await comments.openComposer({ element: target }); if (r.opened) return; } catch (err) { comments = null; } }
+    const k = Math.min(1, pScr.clientWidth / 1440), fr = pFrame.getBoundingClientRect();
+    localNote(site, (e.clientX - fr.left) / k, (e.clientY - fr.top) / k); return;
+  }
+  const a = e.target.closest('a'), pc = e.target.closest('.pc');
+  if (a || pc) e.preventDefault();
+  if (a?.dataset.to) return pShow(a.dataset.to);
+  const label = a ? a.textContent.trim().toLowerCase() : '';
+  if (ROUTE[label]) return pShow(ROUTE[label]);
+  if (pc) return pShow('product');
+});
+
+function rebuild() { build(); B = beats(); }
+rebuild();
+document.fonts?.ready.then(rebuild); addEventListener('load', rebuild);
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { rebuild(); lenis.resize(); }, 120); });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
