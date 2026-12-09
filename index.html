@@ -591,7 +591,7 @@ mark.hl.on{background-size:100% 100%}
 .pin::before{content:'';position:absolute;inset:0;border-radius:50% 50% 50% 4px;background:var(--org);box-shadow:0 4px 12px rgba(0,0,0,.3)}
 .pin span{position:relative;display:block}
 .pin{cursor:default}.pin .pcard{display:none;position:absolute;left:38px;top:0;width:240px;background:#fff;color:#1c1b19;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:400 13px/1.4 Inter,sans-serif;text-align:left;white-space:normal}
-.pin:hover .pcard,.pin:focus .pcard{display:block}.pin .pcard b{font-weight:600;margin-right:6px}.pin .pcard em{font-style:normal;font-size:11px;color:#e8590c}.pin .pcard p{margin:4px 0 0}.pin:hover,.pin:focus{z-index:12}
+.pin:hover .pcard,.pin:focus .pcard,.pin.open .pcard{display:block}.pin{cursor:pointer}.pin .pcard b{font-weight:600;margin-right:6px}.pin .pcard em{font-style:normal;font-size:11px;color:#e8590c}.pin .pcard p{margin:4px 0 0}.pin:hover,.pin:focus{z-index:12}
 .pform{position:absolute;z-index:10;width:300px;background:#fff;color:#1c1b19;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px Inter}
 #proto .pform .wholbl{display:block;font:600 12px Inter,sans-serif;color:#1c1b19;margin-bottom:8px}#proto .pform .wholbl span{font-weight:400;color:#77736c}#proto .pform .wholbl[hidden],#proto .pform .asline[hidden]{display:none}
 #proto .pform .asline{font:400 12px Inter,sans-serif;color:#55514b;margin-bottom:8px}#proto .pform .asline b{color:#1c1b19}#proto .pform .asline .chg{all:unset;cursor:pointer;color:#c2410c;text-decoration:underline;margin-left:4px}
@@ -1014,9 +1014,10 @@ function drawPins() {
   pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.tabIndex = 0; p.style.left = n.x + 'px'; p.style.top = n.y + 'px';
     p.innerHTML = '<span></span><div class="pcard"><b></b><em></em><p></p></div>'; p.firstChild.textContent = (n.name || '?').trim().charAt(0).toUpperCase();
     const c = p.lastChild; c.children[0].textContent = n.name || 'Someone'; c.children[1].textContent = n.kind || ''; c.children[2].textContent = n.text;
-    if (pMine.has(n.id)) { const d = document.createElement('button'); d.type = 'button'; d.className = 'pdel'; d.textContent = 'Delete my note'; let armed = false;
+    let myName = ''; try { myName = localStorage.getItem('defy-proto-name') || ''; } catch (e) { }
+    if (pMine.has(n.id) || (myName && n.name === myName)) { const d = document.createElement('button'); d.type = 'button'; d.className = 'pdel'; d.textContent = 'Delete my note'; let armed = false;
       d.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (!armed) { armed = true; d.textContent = 'Tap again to delete'; d.classList.add('arm'); return; } pDelete(n.id); }); c.appendChild(d); }
-    p.addEventListener('click', e => { if (e.target.closest('.pcard')) e.stopPropagation(); }); PSITES[pPage].appendChild(p); });
+    p.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); if (!e.target.closest('.pcard')) { const was = p.classList.contains('open'); $$('.pin.open', pFrame).forEach(x => x.classList.remove('open')); p.classList.toggle('open', !was); } }); PSITES[pPage].appendChild(p); });
   $('#pCopy').hidden = true; pFit();
 }
 $('#pCopy').addEventListener('click', async () => { const names = [...new Set(pNotes.map(n => n.name).filter(Boolean))].join(', '); const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
@@ -1034,7 +1035,7 @@ function localNote(site, x, y) {
   site.appendChild(f); (who ? f.querySelector('textarea') : whoIn).focus();
 }
 pFrame.addEventListener('click', async e => {
-  if (e.target.closest('.pform')) return;
+  if (e.target.closest('.pform') || e.target.closest('.pin')) return;
   const site = PSITES[pPage];
   if (noting) {
     e.preventDefault(); e.stopPropagation();
