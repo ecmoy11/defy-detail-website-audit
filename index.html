@@ -22,6 +22,7 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 .eb{font:500 11px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--org)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<link rel="icon" href="img/favicon.ico" sizes="any"><link rel="icon" type="image/png" href="img/favicon.png"><link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 </head>
 <body>
 
@@ -180,12 +181,19 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 #sum .n{color:#9b978f;font-size:12px;justify-content:center}
 #sum .rt{gap:8px}#sum .rt i{width:9px;height:9px;border-radius:50%;flex:none}
 #sum .wh{color:#55514b}
-#sum .keep{margin-top:14px;font-size:14px;color:#55514b}#sum .keep b{color:var(--ink)}
+#sum .fav{margin-top:16px;display:flex;align-items:center;gap:28px;padding:16px 20px;border:1px solid #d9d5cc;border-radius:10px;background:#fff}
+#sum .favtx{flex:1;font-size:14px;line-height:1.5;color:#55514b}#sum .favtx b{color:var(--ink)}
+#sum .tabs2{display:flex;gap:14px;flex:none}#sum .tb2{display:flex;flex-direction:column;gap:6px}#sum .tb2 .lb{font:500 10px/1 "JetBrains Mono",monospace;letter-spacing:.1em;text-transform:uppercase;color:#9b978f}
+#sum .ctab{display:flex;align-items:center;gap:8px;width:190px;height:34px;padding:0 10px;background:#dee1e6;border-radius:9px 9px 0 0;font:500 12px Inter,sans-serif;color:#202124;box-sizing:border-box}
+#sum .ctab img,#sum .ctab .blank{width:16px;height:16px;flex:none;border-radius:3px}#sum .ctab .blank{border:1.5px solid #80868b;border-radius:50%;box-sizing:border-box;background:radial-gradient(circle,transparent 3px,transparent 3px)}
+#sum .ctab em{margin-left:auto;font-style:normal;color:#5f6368;font-size:14px}
 </style>
 <section id="sum" aria-label="Audit summary"><div class="wrap" id="sumWrap">
   <div class="hdr"><div><div class="eb">Audit summary</div><h2 id="sumTitle"></h2></div><div class="counts" id="sumCounts"></div></div>
   <div class="sortbar">Sorted by <b data-k="0">Location</b><b data-k="1">Rating</b><b data-k="2">When to fix it</b></div>
   <div class="sheet"><div class="row th"><div></div><div>Problem</div><div data-k="0">Location</div><div data-k="1">Rating</div><div data-k="2">When</div></div><div class="body" id="sumBody"></div></div>
+  <div class="fav"><div class="favtx"><b>What's a favicon?</b> It's the little icon on the browser tab, in bookmarks, and on a phone's home screen. Yours is blank right now. Your D from the logo would make the site feel finished. It's a five-minute setting in Shopify.</div>
+    <div class="tabs2"><div class="tb2"><span class="lb">Today</span><div class="ctab"><i class="blank"></i>Defy Detail Supplies<em>×</em></div></div><div class="tb2"><span class="lb">With a favicon</span><div class="ctab"><img src="img/favicon-32.png" alt="">Defy Detail Supplies<em>×</em></div></div></div></div>
 </div></section>
 
 <!-- WINDOW + INK -->
@@ -772,7 +780,7 @@ $('#resetNotes').addEventListener('click', () => { saved = {}; persist(); for (c
 /* ---------- summary sheet ---------- */
 const RT = { Major: ['#e8590c', 0], Minor: ['#f6c3a3', 1], 'Quick fix': ['#b9b5ad', 2], Brand: ['#6d6a65', 3] };
 const WHEN = { Now: 0, 'Quick win': 1, Next: 2, 'Nice to have': 3 };
-const LOC = { Homepage: 0, 'About us': 1, 'Product pages': 2, 'Detailing services': 3, 'Site header': 4, Contact: 5 };
+const LOC = { Homepage: 0, 'About us': 1, 'Product pages': 2, 'Detailing services': 3, 'Site header': 4, Contact: 5, 'Every page': 6 };
 const ISSUES = [
   ["Hero doesn't say what you sell", 'Homepage', 'Major', 'Now'],
   ["Products don't show up until the Shop page", 'Homepage', 'Major', 'Now'],
@@ -785,7 +793,8 @@ const ISSUES = [
   ['Whole page is images, so search and AI miss it', 'Detailing services', 'Major', 'Now'],
   ['Prices are hard to read on a phone', 'Detailing services', 'Minor', 'Now'],
   ['Giveaway link goes to an ended giveaway', 'Site header', 'Quick fix', 'Quick win'],
-  ["Doesn't point to booking or business inquiries", 'Contact', 'Minor', 'Nice to have']
+  ["Doesn't point to booking or business inquiries", 'Contact', 'Minor', 'Nice to have'],
+  ['No favicon (the little icon on the browser tab)', 'Every page', 'Minor', 'Nice to have']
 ];
 const body = $('#sumBody'); body.style.height = ISSUES.length * 44 + 'px';
 const ROWS = ISSUES.map(([p, l, r, w]) => { const d = document.createElement('div'); d.className = 'row';
@@ -801,7 +810,7 @@ function sumSort(si) {
   $$('#sum [data-k]').forEach(el => el.classList.toggle('on', +el.dataset.k === si));
   $('#sumTitle').textContent = TITLES[si];
 }
-function sumFit() { const need = 84 + 70 + 34 + 44 * (ISSUES.length + 1) + 60, k = Math.min(1, (vh - 10) / need, (vw - 32) / 1080); $('#sumWrap').style.transform = `translateX(-50%) scale(${k})`; }
+function sumFit() { const need = 84 + 70 + 34 + 44 * (ISSUES.length + 1) + 60 + 96, k = Math.min(1, (vh - 10) / need, (vw - 32) / 1080); $('#sumWrap').style.transform = `translateX(-50%) scale(${k})`; }
 
 /* ---------- scroll script ---------- */
 const PAGES = ['home', 'about', 'shop', 'services', 'give', 'contact'];
