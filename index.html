@@ -585,8 +585,11 @@ mark.hl.on{background-size:100% 100%}
 #proto.noting .scr{cursor:crosshair}#proto.noting .site *{cursor:crosshair!important}
 #proto .ptip{position:fixed;left:50%;top:68px;transform:translateX(-50%);z-index:3;background:var(--org);color:#fff;font:600 13px Inter;padding:8px 14px;border-radius:99px;display:none}
 #proto.noting .ptip{display:block}
-.pin{position:absolute;z-index:9;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50% 50% 50% 4px;background:var(--org);color:#fff;font:700 13px/30px Inter;text-align:center;box-shadow:0 4px 12px rgba(0,0,0,.3);transform:rotate(-45deg)}
-.pin span{display:block;transform:rotate(45deg)}
+.pin{position:absolute;z-index:9;width:30px;height:30px;margin:-30px 0 0 0;color:#fff;font:700 13px/30px Inter;text-align:center}
+.pin::before{content:'';position:absolute;inset:0;border-radius:50% 50% 50% 4px;background:var(--org);box-shadow:0 4px 12px rgba(0,0,0,.3)}
+.pin span{position:relative;display:block}
+.pin{cursor:default}.pin .pcard{display:none;position:absolute;left:38px;top:0;width:240px;background:#fff;color:#1c1b19;border-radius:10px;padding:10px 12px;box-shadow:0 10px 30px rgba(0,0,0,.25);font:400 13px/1.4 Inter,sans-serif;text-align:left;white-space:normal}
+.pin:hover .pcard,.pin:focus .pcard{display:block}.pin .pcard b{font-weight:600;margin-right:6px}.pin .pcard em{font-style:normal;font-size:11px;color:#e8590c}.pin .pcard p{margin:4px 0 0}.pin:hover,.pin:focus{z-index:12}
 .pform{position:absolute;z-index:10;width:300px;background:#fff;color:#1c1b19;border-radius:12px;padding:14px;box-shadow:0 12px 40px rgba(0,0,0,.3);font:14px Inter}
 #proto .pform .who{display:block;width:100%;box-sizing:border-box;margin-bottom:8px;padding:9px 10px;border:1px solid #d9d5cc;border-radius:8px;font:500 13px Inter,sans-serif;color:#121212;background:#fff}#proto .pform .who.need{border-color:#d40000;box-shadow:0 0 0 2px rgba(212,0,0,.15)}
 .pform textarea{background:#fff;color:#1c1b19;width:100%;height:84px;border:1px solid #ddd;border-radius:8px;padding:10px;font:15px Inter;resize:vertical}
@@ -975,9 +978,19 @@ $$('[data-cards]', pFrame).forEach(g => g.innerHTML = g.dataset.cards.split(',')
 const PSITES = {}; $$('.site', pFrame).forEach(sv => PSITES[sv.dataset.page] = sv);
 const ROUTE = { 'shop': 'shop', 'shop products': 'shop', 'view all products': 'shop', 'shop the combo': 'shop', 'detailing services': 'services', 'book a detail': 'services', 'see packages': 'services', 'see pricing': 'services', 'schedule a detail': 'services', 'for business': 'about', 'about us': 'about', 'our story': 'about', 'fleet programs': 'services', 'wholesale & private label': 'contact', 'contact': 'contact', 'work with us': 'contact', 'try the full combo': 'product' };
 let pPage = 'home', noting = false, reel2 = null, pNotes = []; try { pNotes = JSON.parse(localStorage.getItem('defy-proto-notes') || '[]'); } catch (e) { }
+// Shared notes: saved to Emma's Google Sheet through a small Apps Script, and shown to everyone as pins.
+const NOTES_API = 'https://script.google.com/macros/s/AKfycbwhT9pzFPNx7QMcxTERQ6mqt2lnFDUfcjJZIB2HcxJmml6sGXx1EqXTn_K2kILIcxWG/exec';
+const pKeep = () => { try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } };
+async function pSync() {
+  if (!/^https:/.test(NOTES_API)) return;
+  try { const r = await fetch(NOTES_API, { cache: 'no-store' }); const remote = await r.json(); if (!Array.isArray(remote)) return;
+    const ids = new Set(remote.map(n => n.id)); pNotes = [...remote, ...pNotes.filter(n => n.id && !ids.has(n.id))]; pKeep(); if (proto.classList.contains('on')) drawPins(); } catch (e) { }
+}
+function pSend(n) { if (!/^https:/.test(NOTES_API)) return; fetch(NOTES_API, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(n) }).then(() => setTimeout(pSync, 1500)).catch(() => { }); }
+let pTimer = null;
 function pShow(k) { PSITES[pPage].classList.remove('cur'); PSITES[k].classList.add('cur'); pPage = k; pScr.scrollTop = 0; drawPins(); }
 function pFit() { const k = Math.min(1.5, pScr.clientWidth / 1440); pFrame.style.transform = `scale(${k})`; pFrame.style.height = (PSITES[pPage].offsetHeight * k) + 'px'; }
-function openProto() { proto.classList.add('on'); proto.setAttribute('aria-hidden', 'false'); lenis.stop(); pFit(); drawPins(); $('#pClose').focus(); }
+function openProto() { proto.classList.add('on'); proto.setAttribute('aria-hidden', 'false'); lenis.stop(); pFit(); drawPins(); pSync(); clearInterval(pTimer); pTimer = setInterval(() => proto.classList.contains('on') ? pSync() : clearInterval(pTimer), 20000); $('#pClose').focus(); }
 function closeProto() { proto.classList.remove('on'); proto.setAttribute('aria-hidden', 'true'); lenis.start(); setNoting(false); }
 for (const ev of ['wheel', 'touchstart', 'touchmove']) proto.addEventListener(ev, e => e.stopPropagation(), { passive: true });
 $('#tryBtn').addEventListener('click', openProto); $('#pClose').addEventListener('click', closeProto);
@@ -988,8 +1001,10 @@ function setNoting(on) { noting = on; proto.classList.toggle('noting', on); $('#
 $('#pNote').addEventListener('click', () => setNoting(!noting));
 function drawPins() {
   $$('.pin', pFrame).forEach(p => p.remove());
-  pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.style.left = n.x + 'px'; p.style.top = n.y + 'px'; p.title = (n.name ? n.name + ': ' : '') + n.text; p.innerHTML = '<span></span>'; p.firstChild.textContent = i + 1; PSITES[pPage].appendChild(p); });
-  $('#pCopy').hidden = !pNotes.length; $('#pCopy').textContent = `Copy my notes (${pNotes.length})`; pFit();
+  pNotes.forEach((n, i) => { if (n.page !== pPage) return; const p = document.createElement('div'); p.className = 'pin'; p.tabIndex = 0; p.style.left = n.x + 'px'; p.style.top = n.y + 'px';
+    p.innerHTML = '<span></span><div class="pcard"><b></b><em></em><p></p></div>'; p.firstChild.textContent = (n.name || '?').trim().charAt(0).toUpperCase();
+    const c = p.lastChild; c.children[0].textContent = n.name || 'Someone'; c.children[1].textContent = n.kind || ''; c.children[2].textContent = n.text; PSITES[pPage].appendChild(p); });
+  $('#pCopy').hidden = true; pFit();
 }
 $('#pCopy').addEventListener('click', async () => { const names = [...new Set(pNotes.map(n => n.name).filter(Boolean))].join(', '); const txt = pNotes.map((n, i) => `${i + 1}. [${n.page}] ${n.kind ? n.kind + ': ' : ''}${n.text}`).join('\n');
   try { await navigator.clipboard.writeText('Notes on the new Defy Detail site' + (names ? ' from ' + names : '') + '\n' + txt); $('#pCopy').textContent = 'Copied. Paste it in a text to Emma'; } catch (e) { $('#pCopy').textContent = 'Copy blocked'; } setTimeout(drawPins, 2200); });
@@ -1000,7 +1015,7 @@ function localNote(site, x, y) {
   let kind = ''; f.querySelectorAll('.r button').forEach(b => b.onclick = () => { kind = b.dataset.k; f.querySelectorAll('.r button').forEach(x => x.classList.toggle('on', x === b)); });
   const [save, cancel] = f.querySelectorAll('.go'); cancel.onclick = () => f.remove();
   const whoIn = f.querySelector('.who'); whoIn.value = who;
-  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } pNotes.push({ page: pPage, x, y, text, kind, name }); try { localStorage.setItem('defy-proto-notes', JSON.stringify(pNotes)); } catch (e) { } f.remove(); drawPins(); };
+  save.onclick = () => { const text = f.querySelector('textarea').value.trim(), name = whoIn.value.trim(); if (!text) return; if (!name) { whoIn.focus(); whoIn.classList.add('need'); return; } try { localStorage.setItem('defy-proto-name', name); } catch (e) { } const n = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), page: pPage, x: Math.round(x), y: Math.round(y), text, kind, name }; pNotes.push(n); pKeep(); pSend(n); f.remove(); drawPins(); };
   site.appendChild(f); (who ? f.querySelector('textarea') : whoIn).focus();
 }
 pFrame.addEventListener('click', async e => {
@@ -1010,7 +1025,7 @@ pFrame.addEventListener('click', async e => {
     e.preventDefault(); e.stopPropagation();
     const target = e.target.closest('section,article,header,footer,.hero,.proof,.ban,.pc,.acc,.np,.ct,h1,h3,a') || e.target;
     if (comments) { try { const r = await comments.openComposer({ element: target }); if (r.opened) return; } catch (err) { comments = null; } }
-    const k = Math.min(1, pScr.clientWidth / 1440), fr = pFrame.getBoundingClientRect();
+    const k = Math.min(1.5, pScr.clientWidth / 1440), fr = pFrame.getBoundingClientRect();
     localNote(site, (e.clientX - fr.left) / k, (e.clientY - fr.top) / k); return;
   }
   const a = e.target.closest('a'), pc = e.target.closest('.pc');
