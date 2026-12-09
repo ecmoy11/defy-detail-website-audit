@@ -61,24 +61,27 @@ html.lenis,html.lenis body{height:auto}.lenis.lenis-smooth{scroll-behavior:auto!
 
 <!-- TABS -->
 <style>
-#tabs{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:rgba(20,19,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);opacity:0;transition:opacity .5s;max-width:calc(100vw - 24px);overflow-x:auto;scrollbar-width:none}
-#tabs::-webkit-scrollbar{display:none}#tabs.on{opacity:1}
+#topbar{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:6;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);opacity:0;transition:opacity .5s;pointer-events:none}#topbar.on{opacity:1;pointer-events:auto}
+#tabs{position:relative;display:flex;align-items:center;gap:2px;padding:5px;border-radius:99px;background:rgba(20,19,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);min-width:0;overflow-x:auto;scrollbar-width:none}
+#tabs::-webkit-scrollbar{display:none}
 #tabs button{all:unset;cursor:pointer;font:500 13px/1 Inter,sans-serif;color:#bdb7ad;padding:10px 13px;border-radius:99px;white-space:nowrap;position:relative;overflow:hidden;flex:none}
 #tabs button:hover{color:#fff}#tabs button:focus-visible{outline:2px solid var(--org)}
 #tabs button.cur{color:#fff;background:rgba(255,255,255,.11)}
 #tabs button i{display:none}
 #tabs .prog{position:absolute;left:0;bottom:0;height:2px;width:0;background:var(--org);border-radius:2px;pointer-events:none;box-shadow:0 0 8px rgba(232,89,12,.6)}
 #tabs .grp{font:500 10px/1 "JetBrains Mono",monospace;letter-spacing:.14em;color:var(--org);padding:0 6px 0 12px;flex:none}
-#tabs button[data-proto]{background:var(--red);color:#fff;font-weight:600;margin-left:8px;padding:10px 16px}
-#tabs button[data-proto]:hover{background:#ff1a12}
+#protoBtn{all:unset;cursor:pointer;flex:none;font:500 13px/1 Inter,sans-serif;color:#bdb7ad;white-space:nowrap;padding:15px 18px;border-radius:99px;background:rgba(20,19,18,.78);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.08);transition:background .4s,color .4s,border-color .4s}
+#protoBtn:hover{color:#fff;background:rgba(40,38,36,.9)}#protoBtn:focus-visible{outline:2px solid var(--org)}
+#protoBtn.go{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}#protoBtn.go:hover{background:#ff1a12}
+@media(max-width:600px){#protoBtn{padding:13px 12px;font-size:12px}}
 #tabs .sep{width:1px;height:20px;background:rgba(255,255,255,.12);margin:0 4px;flex:none}
 @media(max-width:600px){#tabs button{padding:9px 10px;font-size:12px}}
 </style>
-<nav id="tabs" aria-label="Chapters">
+<div id="topbar"><nav id="tabs" aria-label="Chapters">
   <button data-go="cover">Intro<i></i></button><span class="sep"></span><span class="grp">AUDIT</span>
   <button data-go="home">Homepage<i></i></button><button data-go="about">About us<i></i></button><button data-go="shop">Shop<i></i></button><button data-go="services">Services<i></i></button><button data-go="give">Giveaway<i></i></button><button data-go="contact">Contact us<i></i></button>
-  <span class="sep"></span><button data-go="summary">Summary<i></i></button><button data-go="cta">What's next<i></i></button><button data-proto="1">Try the prototype ↗<i></i></button><span class="prog" id="tabProg"></span>
-</nav>
+  <span class="sep"></span><button data-go="summary">Summary<i></i></button><button data-go="cta">What's next<i></i></button><span class="prog" id="tabProg"></span>
+</nav><button id="protoBtn" type="button">Try the prototype ↗</button></div>
 
 <!-- PANELS -->
 <style>
@@ -831,7 +834,8 @@ const lenis = new Lenis({ lerp: RM ? 1 : .07, wheelMultiplier: .7, touchMultipli
 function go(k, dur = 2.2) { const y = k === 'cover' ? 0 : k === 'home' ? S.home.a + 2 : k === 'summary' ? S.summary.a + S.summary.l * .1 : k === 'cta' ? S.cta.a + S.cta.l * .5 : S[k].a + S[k].l * .06; lenis.scrollTo(y, { duration: RM ? 0 : dur, easing: io }); }
 $('#toTop').addEventListener('click', () => go('cover', 3.2));
 $('#enter').addEventListener('click', () => lenis.scrollTo(S.howto.a + S.howto.l * .55, { duration: RM ? 0 : 1.8, easing: io }));
-$$('#tabs button').forEach(b => b.addEventListener('click', () => b.dataset.proto ? openProto() : go(b.dataset.go)));
+$$('#tabs button').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+$('#protoBtn').addEventListener('click', () => openProto());
 let cmpForce = false;
 $('#cmpBtn').addEventListener('click', () => { cmpForce = !cmpForce; $('#cmpBtn').setAttribute('aria-pressed', cmpForce); $('#cmpBtn span').textContent = cmpForce ? 'Back to the fix' : 'Compare side by side'; });
 
@@ -923,10 +927,10 @@ function frame(t) {
   // panels + tabs
   const bk = cmpForce ? '' : (B.find(([, a, b]) => s0 >= a && s0 < b) || [''])[0];
   if (bk !== lastBeat) { P[lastBeat]?.classList.remove('on'); P[bk]?.classList.add('on'); lastBeat = bk; }
-  $('#tabs').classList.toggle('on', pC > .9);
-  const ch = [[0, S.aIn.a], ...PAGES.map((k, i) => [S[k].a, i < PAGES.length - 1 ? S[PAGES[i + 1]].a : S.summary.a]), [S.summary.a, S.outro.a], [S.outro.a, total + 1], [-2, -1]];
+  $('#topbar').classList.toggle('on', pC > .9); $('#protoBtn').classList.toggle('go', s0 >= S.outro.a);
+  const ch = [[0, S.aIn.a], ...PAGES.map((k, i) => [S[k].a, i < PAGES.length - 1 ? S[PAGES[i + 1]].a : S.summary.a]), [S.summary.a, S.outro.a], [S.outro.a, total + 1]];
   let px = 0; ch.forEach(([a, b], i) => { const fr = clamp((s0 - a) / (b - a)), on = s0 >= a && s0 < b; tabBtns[i].classList.toggle('cur', on); if (on) px = tabBtns[i].offsetLeft + fr * tabBtns[i].offsetWidth; if (on && !tabBtns[i]._was && !desk) tabBtns[i].scrollIntoView({ inline: 'center', block: 'nearest' }); tabBtns[i]._was = on; });
-  if (s0 >= total) px = tabBtns[tabBtns.length - 2].offsetLeft + tabBtns[tabBtns.length - 2].offsetWidth; $('#tabProg').style.width = px + 'px';
+  if (s0 >= total) px = tabBtns[tabBtns.length - 1].offsetLeft + tabBtns[tabBtns.length - 1].offsetWidth; $('#tabProg').style.width = px + 'px';
 
   // light + camera
   const flare = fix ? Math.sin(clamp(f / .3) * Math.PI) : 0;
